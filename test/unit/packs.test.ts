@@ -7,7 +7,7 @@ import { Compiler } from '../../src/judge/compiler'
 import { run } from '../../src/judge/run'
 import { sameOutput } from '@shared/compare'
 import { parsePack } from '@shared/schema'
-import { isAnswerType, QUESTION_TYPES, type Question } from '@shared/types'
+import { effectiveStd, isAnswerType, QUESTION_TYPES, type Question, type Topic } from '@shared/types'
 
 const load = (f: string): Question[] => { const r = parsePack(readFileSync(f, 'utf8')); if ('error' in r) throw new Error(f + ': ' + r.error); return r.pack.topics.flatMap(t => t.questions) }
 const files = readdirSync('packs').filter(f => f.endsWith('.json') && f !== 'curriculum.json')
@@ -18,10 +18,20 @@ const o = { std: 'c++17' as const, warnings: true }
 
 beforeAll(async () => { expect((await c.detect('')).found).toBe(true) })
 
-it('ids are unique, topics with questions have a lesson, the template shows every type', () => {
+it('ids and titles are unique, topics with questions have a lesson, the template shows every type', () => {
   expect(new Set(every.map(x => x.id)).size).toBe(every.length)
+  expect(new Set(every.map(x => x.title)).size).toBe(every.length)
   for (const f of files) for (const t of JSON.parse(readFileSync('packs/' + f, 'utf8')).topics) expect(readdirSync('packs/lessons')).toContain(t.id + '.md')
   expect(new Set(samples.map(x => x.type))).toEqual(new Set(Object.keys(QUESTION_TYPES)))
+})
+
+it('every planned topic has path questions, and extra practice comes after them', () => {
+  const topics = files.flatMap(f => JSON.parse(readFileSync('packs/' + f, 'utf8')).topics as Topic[])
+  for (const t of JSON.parse(readFileSync('packs/curriculum.json', 'utf8')).topics as { id: string }[]) {
+    const order = topics.filter(x => x.id === t.id).flatMap(x => x.questions).map(x => !!x.extra)
+    expect(order[0], t.id).toBe(false)
+    expect(order, t.id).toEqual([...order].sort((a, b) => +a - +b))
+  }
 })
 
 describe.concurrent('questions against the real compiler', () => {
@@ -37,7 +47,7 @@ describe.concurrent('questions against the real compiler', () => {
     for (const code of list) { const v = (await check(c, x, code, o)).verdict; expect(v).not.toBe('Accepted'); expect(v).not.toBe('Compilation Error') }
   })
   for (const x of every.filter(x => x.type === 'output' || (x.type === 'mcq' && x.code.includes('main') && x.options!.every(a => /^`[^`]*`$/.test(a))))) it(`${x.id}: the answer is what the program really prints`, async () => {
-    const b = await c.compile(x.code, { ...o, fast: false })
+    const b = await c.compile(x.code, { ...o, std: effectiveStd(o.std, x.std), fast: false })
     expect(b.result.ok).toBe(true)
     const { stdout } = await run(c, b, { stdin: x.input?.replaceAll('`', '') ?? '', wallMs: 5000, cpuMs: 2000, memoryMb: 256, maxOutput: 1e5 }).done
     if (x.type === 'output') expect(sameOutput(stdout, x.answer as string)).toBe(true)
@@ -56,7 +66,7 @@ describe.concurrent('code in the lessons compiles', () => {
   for (const f of readdirSync('packs/lessons')) for (const [i, m] of [...readFileSync('packs/lessons/' + f, 'utf8').matchAll(/^```cpp\n([\s\S]*?)^```$/gm)].entries()) if (!/\{\s*$/.test(m[1])) it(`${f} ${i + 1}`, async () => {
     // a snippet is a whole program, a definition, or lines from the body of main
     const before = [...readFileSync('packs/lessons/' + f, 'utf8').matchAll(/^```cpp\n(struct [\s\S]*?)^```$/gm)].map(x => x[1]).filter(t => t !== m[1]).join('')
-    const forms = m[1].includes('int main') ? [m[1]] : [`${head}${before}int main() {\n${names}\n{\n${m[1]}\n}\n}\n`, `${head}${m[1]}\nint main() {}\n`]
+    const forms = m[1].includes('int main') ? [m[1]] : [`${head}${before}int main() {\n${names}\n{\n${m[1]}\n}\n}\n`, `${head}${before}${m[1]}\nint main() {}\n`]
     const r = []
     for (const code of forms) { r.push((await c.compile(code, { ...o, warnings: false, fast: false })).result); if (r.at(-1)!.ok) break }
     expect(r.some(t => t.ok), m[1] + '\n' + r.map(t => t.raw).join('\n')).toBe(true)

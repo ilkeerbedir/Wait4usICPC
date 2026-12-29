@@ -20,7 +20,7 @@ const question = z.strictObject({
   tests: z.array(z.strictObject({ in: z.string(), out: z.string(), hidden: z.boolean().optional(), note: z.string().optional() })).optional(),
   harness: z.string().optional(),
   limits: z.strictObject({ timeMs: z.number().int().min(100).max(20000).optional(), memoryMb: z.number().int().min(16).max(1024).optional() }).optional(),
-  minutes: z.number().positive().optional(),
+  minutes: z.number().positive().optional(), extra: z.boolean().optional(),
   targets: z.array(z.strictObject({ site: z.enum(['Codeforces', 'LeetCode']), name: text, level: text, url: z.string().regex(TARGET_URL, 'url bir Codeforces ya da LeetCode sorusunu göstermeli') })).optional()
 }).superRefine((q, c) => {
   const need = (ok: boolean, message: string): void => { if (!ok) c.addIssue({ code: 'custom', message: `${q.id}: ${message}` }) }

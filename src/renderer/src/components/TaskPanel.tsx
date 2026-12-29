@@ -2,7 +2,7 @@ import { Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, Lightbulb } fr
 import { useEffect, useRef, useState } from 'react'
 import { isAnswerType, type PublicQuestion, type Target } from '@shared/types'
 import { clock, Code, Inline, Text } from '../lib/text'
-import { contestOf, currentList, neighbour, nextHint, question, solved as isSolved, startTimer, stateOf, step, toggleBookmark, useStore } from '../store'
+import { contestOf, currentList, neighbour, nextHint, open, question, solved as isSolved, startTimer, stateOf, step, toggleBookmark, track, useStore } from '../store'
 
 export const levelClass = { Kolay: 'ok', Orta: 'warn', Zor: 'bad' } as const
 
@@ -29,6 +29,7 @@ export function TaskPanel() {
 
 function Task({ q }: { q: PublicQuestion }) {
   const s = useStore(), list = currentList(s), pad = (n: number): string => String(n).padStart(2, '0'), contest = !!contestOf(s), solved = isSolved(s, q.id) && !contest, r = s.reveals[q.id]
+  const extra = track(s, q.topicId, true).filter(x => !isSolved(s, x.id)), done = solved && !q.extra && extra.length > 0 && list.every(x => isSolved(s, x.id))
   return (
     <div className="task">
       <div className="meta"><span className="no">{pad(list.indexOf(q) + 1)} / {pad(list.length)}</span><i>•</i><span className={levelClass[q.difficulty]}>{q.difficulty}</span></div>
@@ -44,6 +45,7 @@ function Task({ q }: { q: PublicQuestion }) {
       {isAnswerType(q.type) && <Answer q={q} solved={solved} />}
       {!contest && <Hints q={q} />}
       {solved && r && <><h2>Neden?</h2><div className="body"><Text>{r.why}</Text></div>{r.solution && <Solution>{r.solution}</Solution>}{q.targets && <><h2>Aynı fikir, gerçek soru</h2><Targets list={q.targets} /></>}</>}
+      {done && <><h2>Ek alıştırma</h2><p className="body">Bu konunun ana soruları bitti. Pekiştirmek istersen {extra.length} ek alıştırma var, istemezsen sonraki konuya geç.</p><button type="button" className="link" onClick={() => void open(extra[0].id)}>Ek alıştırmalara geç</button></>}
     </div>
   )
 }

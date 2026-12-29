@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react'
 import { QUESTION_TYPES, type Stats } from '@shared/types'
 import { dayKey, duration, Inline, pct } from '../lib/text'
-import { go, open, question, solved, stateOf, topicOf, topicQuestions, useStore } from '../store'
+import { go, open, question, solved, stateOf, topicOf, track, useStore } from '../store'
 import { QuestionRows } from './Lists'
 
 export function Home() {
   const s = useStore(), [d, setD] = useState<Stats | null>(null)
   useEffect(() => { void window.api.stats().then(setD) }, [])
-  const last = question(s), left = (l: typeof s.questions) => l.find(q => !solved(s, q.id)), next = solved(s, last.id) ? left(topicQuestions(s, last.topicId)) ?? left(s.questions) ?? last : last, topic = topicOf(s, next.topicId), list = topicQuestions(s, topic.id)
+  const last = question(s), left = (l: typeof s.questions) => l.find(q => !solved(s, q.id)), next = solved(s, last.id) ? left(track(s, last.topicId, !!last.extra)) ?? left(s.questions.filter(q => !q.extra)) ?? left(s.questions) ?? last : last, topic = topicOf(s, next.topicId), list = track(s, topic.id, !!next.extra)
   const today = dayKey(new Date()), due = s.questions.filter(q => { const x = stateOf(s, q.id).due; return x && x <= today }), done = s.questions.filter(q => solved(s, q.id)).length
   const lastTopic = s.settings.lastQuestion ? topicOf(s, last.topicId).tr : 'Henüz yok'
   return (
     <>
       <section className="resume">
-        <div><small>{topic.tr}, {list.indexOf(next) + 1}. soru</small><h1><Inline>{next.title}</Inline></h1><p>{QUESTION_TYPES[next.type]}, {next.difficulty}</p></div>
+        <div><small>{topic.tr}, {list.indexOf(next) + 1}. {next.extra ? 'ek alıştırma' : 'soru'}</small><h1><Inline>{next.title}</Inline></h1><p>{QUESTION_TYPES[next.type]}, {next.difficulty}</p></div>
         <button type="button" className="check" onClick={() => void open(next.id)}>{s.settings.lastQuestion ? 'Çalışmaya devam et' : 'Çalışmaya başla'}</button>
       </section>
       <dl className="figures">

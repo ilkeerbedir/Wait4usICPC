@@ -29,6 +29,7 @@ Konu `id` değeri `packs/curriculum.json` içindeki 40 konudan biri olmalı, bö
 | `tests` | kod sorularında | `{ "in": "10", "out": "30", "hidden": true, "note": "n çift olduğunda ne oluyor?" }` |
 | `limits` | hayır | `{ "timeMs": 1000, "memoryMb": 64 }`. Yazılmazsa 2 saniye ve 256 MB |
 | `targets` | hayır | Aynı fikri isteyen gerçek sorular: `[{ "site": "Codeforces", "name": "4A Watermelon", "level": "800", "url": "https://codeforces.com/problemset/problem/4/A" }]`. Yalnızca Codeforces ve LeetCode adresleri kabul edilir. Soru çözülünce ve konu anlatımının sonunda görünür |
+| `extra` | hayır | `true` ise soru ek alıştırmadır: konunun soru listesinde ayrı bölümde durur, ana yola girmez. Paket içinde ana sorulardan sonra yaz |
 | `std` | hayır | Sorunun istediği en eski standart: `c++17`, `c++20` veya `c++23` |
 
 Paketteki her çözümün geçtiğini ve `test/unit/wrong-solutions.json` içindeki sık yanlışların yakalandığını `npm test` kontrol eder.

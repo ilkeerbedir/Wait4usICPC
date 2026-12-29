@@ -65,6 +65,8 @@ export interface Question {
   std?: CppStd
   minutes?: number
   targets?: Target[]
+  /** Extra practice: listed in its topic but not part of the path through the course. */
+  extra?: boolean
 }
 export interface Topic { id: string; questions: Question[] }
 export interface Pack { id: string; title: string; topics: Topic[] }

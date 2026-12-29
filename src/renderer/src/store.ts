@@ -46,6 +46,8 @@ export const formatCode = (): Promise<void> => editor.action('editor.action.form
 // --- selectors ---
 export const question = (s: State = get()): PublicQuestion => s.questions.find(q => q.id === s.qid)!
 export const topicQuestions = (s: State, topicId: string): PublicQuestion[] => s.questions.filter(q => q.topicId === topicId)
+/** Path questions or extra practice of a topic. */
+export const track = (s: State, topicId: string, extra: boolean): PublicQuestion[] => topicQuestions(s, topicId).filter(q => !!q.extra === extra)
 export const topicOf = (s: State, id: string) => s.curriculum.find(t => t.id === id)!
 export const EMPTY: QuestionState = { solvedAt: null, firstTry: false, wrong: 0, hints: 0, bookmarked: false, due: null, answer: null, lastVerdict: null }
 export const stateOf = (s: State, id: string): QuestionState => s.states[id] ?? EMPTY
@@ -53,8 +55,8 @@ export const solved = (s: State, id: string): boolean => !!stateOf(s, id).solved
 export const activeContest = (s: State = get()): Contest | null => s.contests.find(c => c.endedAt === null) ?? null
 /** The running contest, if the question on screen belongs to it. */
 export const contestOf = (s: State = get()): Contest | null => { const c = activeContest(s); return c?.entries.some(e => e.question === s.qid) ? c : null }
-/** The questions the user is moving through: the contest, or the topic. */
-export const currentList = (s: State = get()): PublicQuestion[] => { const c = contestOf(s); return c ? c.entries.map(e => s.questions.find(q => q.id === e.question)!).filter(Boolean) : topicQuestions(s, question(s).topicId) }
+/** The questions the user is moving through: the contest, the path of the topic or its extra practice. */
+export const currentList = (s: State = get()): PublicQuestion[] => { const c = contestOf(s); return c ? c.entries.map(e => s.questions.find(q => q.id === e.question)!).filter(Boolean) : track(s, question(s).topicId, !!question(s).extra) }
 export const isDone = (s: State, id: string): boolean => { const c = contestOf(s); return c ? c.entries.some(e => e.question === id && e.solvedAt !== null) : solved(s, id) }
 export const workspaceOf = (s: State = get()): string => { const c = contestOf(s); return c ? contestWorkspace(c.id) : s.settings.workspace }
 /** In answer questions the code stays locked until the answer is right, otherwise running it would give the answer away. */
@@ -106,8 +108,17 @@ export async function open(id: string): Promise<void> {
 }
 export const go = (view: View): void => { void editor.flush(); set({ view }) }
 export const openLesson = (id: string): void => { set({ lesson: id }); go('lessons') }
-export const firstOpen = (s: State, list: PublicQuestion[]): string => (list.find(q => !solved(s, q.id)) ?? list[0]).id
-export function neighbour(d: 1 | -1, s: State = get()): string | null { const l = contestOf(s) ? currentList(s) : s.questions; return l[l.findIndex(q => q.id === s.qid) + d]?.id ?? null }
+/** The first unsolved question, extra practice only when the path is done. */
+export const firstOpen = (s: State, list: PublicQuestion[]): string => { const left = list.filter(q => !solved(s, q.id)); return (left.find(q => !q.extra) ?? left[0] ?? list[0]).id }
+/** The path runs through all topics. Extra practice stays in its topic and leads back to the path at both ends. */
+export function neighbour(d: 1 | -1, s: State = get()): string | null {
+  const near = (l: PublicQuestion[]): string | null => l[l.findIndex(q => q.id === s.qid) + d]?.id ?? null
+  if (contestOf(s)) return near(currentList(s))
+  const q = question(s), path = s.questions.filter(x => !x.extra)
+  if (!q.extra) return near(path)
+  const no = topicOf(s, q.topicId).no
+  return near(currentList(s)) ?? (d < 0 ? track(s, q.topicId, false).at(-1) : path.find(x => topicOf(s, x.topicId).no > no))?.id ?? null
+}
 export const step = (d: 1 | -1): void => { const n = neighbour(d); if (n) void open(n) }
 export async function updateSettings(p: Partial<Settings>): Promise<void> {
   set(s => ({ settings: { ...s.settings, ...p } }))

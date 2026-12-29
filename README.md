@@ -19,7 +19,7 @@ The question is on the left, the editor and the terminal are on the right. The q
 - Has a contest mode with ICPC scoring
 - Keeps notes, bookmarks, drafts and statistics on the computer, with export and import
 
-There are 233 questions and 25 lessons so far, in 25 of the 40 planned topics. They start with printing a single word and go up to about the level of Codeforces problems rated 800-1200 and LeetCode easy and medium. The question texts aren't copied from these sites. After a solved question, the app links to a real problem with the same idea, if there is one.
+There are 1000 questions in 40 topics, and each topic has a lesson. 349 of them form the main path, the other 651 are extra practice and can be skipped. They start with printing a single word and go up to about the level of Codeforces problems rated 800-1400 and LeetCode easy and medium. The question texts aren't copied from these sites. After a solved question, the app links to a real problem with the same idea, if there is one.
 
 ## Installation
 
@@ -43,7 +43,7 @@ npm start
 | --- | --- |
 | `npm run dev` | Starts the app in development mode |
 | `npm run typecheck` | Checks the TypeScript types |
-| `npm test` | Runs the unit tests and solves every question with the real compiler (takes a few minutes) |
+| `npm test` | Runs the unit tests and solves every question with the real compiler (takes about 20 minutes) |
 | `npm run test:ui` | Opens the app and tries its features one by one |
 | `npm run package` | Creates the installer and the zip in `dist` |
 

@@ -1,7 +1,7 @@
 {
   "name": "wait4usicpc",
   "productName": "Wait4usICPC",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "C++ ve competitive programming için masaüstü çalışma ortamı",
   "author": "İlker Bedir",
   "license": "GPL-3.0-only",

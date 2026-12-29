@@ -6,8 +6,8 @@ import { _electron, expect, test, type ElectronApplication, type Page } from '@p
 let app: ElectronApplication, w: Page
 const data = mkdtempSync(join(tmpdir(), 'w4u-ui-')), errors: string[] = []
 const SHOTS = process.env.SHOTS
-const packs = ['cpp-temelleri', 'stl', 'algoritmalar', 'yarisma'].flatMap(f => JSON.parse(readFileSync(`packs/${f}.json`, 'utf8')).topics) as { id: string; questions: { id: string; title: string; solution: string }[] }[]
-const pack = packs.flatMap(t => t.questions), loops = packs.find(t => t.id === 'donguler')!.questions
+const packs = ['cpp-temelleri', 'stl', 'algoritmalar', 'yarisma'].flatMap(f => JSON.parse(readFileSync(`packs/${f}.json`, 'utf8')).topics) as { id: string; questions: { id: string; title: string; solution: string; extra?: boolean }[] }[]
+const pack = packs.flatMap(t => t.questions), path = (id: string) => packs.find(t => t.id === id)!.questions.filter(q => !q.extra), loops = path('donguler')
 const solution = (id: string): string => pack.find(q => q.id === id)!.solution
 
 async function launch(): Promise<void> {
@@ -31,7 +31,7 @@ const paste = async (text: string): Promise<void> => {
   await w.keyboard.press('Control+V'); await w.keyboard.press('Control+Home')
 }
 const page = async (name: string): Promise<void> => { if (await w.locator('.work').isVisible()) await w.locator('.brand').click(); await w.locator('.side').getByRole('button', { name }).click() }
-const topic = async (t: string): Promise<void> => { await page('Müfredat'); await w.locator('tr', { hasText: t }).getByRole('button', { name: /Başla|Devam et|Tekrar aç/ }).click(); await expect(code()).toBeVisible() }
+const topic = async (t: string): Promise<void> => { await page('Müfredat'); await w.locator('tr', { hasText: t }).getByRole('button', { name: /Başla|Devam et|Ek alıştırma|Tekrar aç/ }).click(); await expect(code()).toBeVisible() }
 const pick = async (t: string): Promise<void> => { await w.getByRole('button', { name: 'Soru listesi' }).click(); await w.locator('.top .pick button', { hasText: t }).click() }
 
 test.describe.configure({ mode: 'serial' })
@@ -193,7 +193,7 @@ test('packs: a broken one is explained, the template brings all types', async ()
   await expect(w.locator('.notice')).toContainText('Paket eklenemedi')
   await answerDialog(resolve('docs/ornek-paket.json')); await w.locator('.set', { hasText: 'JSON paketi ekle' }).getByRole('button').click()
   await expect(w.locator('.page')).toContainText('Örnek Paket')
-  await topic('Yarışma Programlama'); await expect(w.locator('.meta')).toContainText(`/ ${packs.find(t => t.id === 'yarisma')!.questions.length + 12}`)
+  await topic('Yarışma Programlama'); await expect(w.locator('.meta')).toContainText(`/ ${path('yarisma').length + 12}`)
   await pick('Örnek: doğru yanlış'); await w.getByRole('radio', { name: 'Doğru' }).click(); await w.keyboard.press('Control+Shift+Enter'); await expect(w.locator('.verdict')).toContainText('Doğru')
   await pick('Örnek: fonksiyon yaz'); await paste('int kare(int x) { return x * x; }'); await w.keyboard.press('Control+Shift+Enter'); await expect(term()).toContainText('Passed 2/2 tests', { timeout: 30_000 })
   await pick('Örnek: süreli yarışma'); await w.getByRole('button', { name: 'Süreyi başlat' }).click(); await expect(w.locator('.clock')).toContainText('4:5', { timeout: 15_000 })
@@ -215,6 +215,20 @@ test('contest: empty code, no hints, ICPC score, history', async () => {
   await w.locator('.top .left').click(); await expect(w.locator('.figures')).toContainText('1/ 3'); await expect(w.locator('.figures')).toContainText('20dk'); await shot('contest-running')
   await w.getByRole('button', { name: 'Yarışmayı bitir' }).click(); await w.getByRole('button', { name: 'Evet, bitir' }).click()
   await expect(w.locator('.page')).toContainText('1/3 çözüldü')
+})
+
+test('extra practice stays apart from the path', async () => {
+  const loop = packs.find(t => t.id === 'donguler')!.questions, extra = loop.filter(q => q.extra)
+  await page('Müfredat'); await expect(w.locator('tr', { hasText: 'Döngüler' })).toContainText(new RegExp(`ek \\d+/${extra.length}`))
+  await topic('Döngüler'); await w.getByRole('button', { name: 'Soru listesi' }).click()
+  await expect(w.locator('.top .pick .part')).toHaveText('Ek alıştırma'); await expect(w.locator('.top .pick button')).toHaveCount(loop.length)
+  await w.locator('.top .pick .part').scrollIntoViewIfNeeded(); await shot('extra-list')
+  await w.locator('.top .pick button', { hasText: extra[0].title }).click(); await expect(w.locator('.meta')).toContainText(`01 / ${extra.length}`)
+  await w.getByRole('button', { name: 'Önceki' }).click(); await expect(w.locator('.task h1')).toContainText(loops.at(-1)!.title)
+  await w.getByRole('button', { name: 'Sonraki' }).click(); await expect(w.locator('.task h1')).toHaveText(path('fonksiyonlar')[0].title)
+  await topic('Döngüler'); await w.getByRole('button', { name: 'Soru listesi' }).click(); await w.locator('.top .pick button', { hasText: extra.at(-1)!.title }).click()
+  await w.getByRole('button', { name: 'Sonraki' }).click(); await expect(w.locator('.task h1')).toHaveText(path('fonksiyonlar')[0].title)
+  await topic('Döngüler'); await pick('Rakamların toplamı')
 })
 
 test('lessons and statistics', async () => {

@@ -19,7 +19,7 @@ Links steht die Aufgabe, rechts sind der Editor und das Terminal. Die Aufgaben b
 - Hat einen Wettbewerbsmodus mit ICPC-Punkten
 - Speichert Notizen, Lesezeichen, Entwürfe und Statistiken auf dem Computer, mit Export und Import
 
-Im Moment gibt es 233 Aufgaben und 25 Lektionen in 25 von 40 geplanten Themen. Am Anfang gibt man nur ein einziges Wort aus. Die schwersten Aufgaben haben ungefähr das Niveau von Codeforces 800-1200 und von leichten und mittleren LeetCode-Aufgaben. Die Texte sind nicht von diesen Seiten kopiert. Nach einer gelösten Aufgabe zeigt die App einen Link zu einer echten Aufgabe mit der gleichen Idee, wenn es eine gibt.
+Es gibt 1000 Aufgaben in 40 Themen, und zu jedem Thema gibt es eine Lektion. 349 Aufgaben bilden den Hauptweg, die anderen 651 sind Zusatzübungen, die man auch überspringen kann. Am Anfang gibt man nur ein einziges Wort aus. Die schwersten Aufgaben haben ungefähr das Niveau von Codeforces 800-1400 und von leichten und mittleren LeetCode-Aufgaben. Die Texte sind nicht von diesen Seiten kopiert. Nach einer gelösten Aufgabe zeigt die App einen Link zu einer echten Aufgabe mit der gleichen Idee, wenn es eine gibt.
 
 ## Installation
 
@@ -43,7 +43,7 @@ npm start
 | --- | --- |
 | `npm run dev` | Startet die App im Entwicklungsmodus |
 | `npm run typecheck` | Prüft die TypeScript-Typen |
-| `npm test` | Startet die Unit-Tests und löst jede Aufgabe mit dem echten Compiler (dauert ein paar Minuten) |
+| `npm test` | Startet die Unit-Tests und löst jede Aufgabe mit dem echten Compiler (dauert ungefähr 20 Minuten) |
 | `npm run test:ui` | Öffnet die App und testet die Funktionen nacheinander |
 | `npm run package` | Erstellt den Installer und die Zip-Datei in `dist` |
 
