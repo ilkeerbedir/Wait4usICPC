@@ -69,7 +69,7 @@ Die App benutzt Electron, React, TypeScript, Vite, Monaco Editor, xterm.js, SQLi
 
 ## Bekannte Probleme
 
-- Ich habe die App noch nicht auf einem echten Windows-PC getestet. Der Installer und die Windows-Version wurden nur mit Wine und mit verstecktem Fenster ausprobiert. Das Speicherlimit und die niedrige Integritätsstufe funktionieren mit Wine nicht, deshalb sind beide noch nicht getestet.
+- Die App funktioniert unter Windows. Das Speicherlimit und die niedrige Integritätsstufe für gestartete Programme habe ich aber noch nicht extra getestet.
 - Das gestartete Programm hat Limits, aber es kann das Netzwerk benutzen. Führe keinen Code aus, dem du nicht vertraust.
 
 ## Lizenz

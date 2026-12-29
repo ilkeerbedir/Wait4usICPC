@@ -69,7 +69,7 @@ Electron, React, TypeScript, Vite, Monaco Editor, xterm.js, SQLite (`node:sqlite
 
 ## Bilinen sorunlar
 
-- Gerçek bir Windows bilgisayarda henüz denemedim. Kurulum dosyası ve Windows sürümü yalnızca Wine'da, pencere gizliyken denendi. Bellek sınırı ve düşük bütünlük düzeyi Wine'da çalışmıyor, o yüzden bu ikisi hâlâ test edilmedi.
+- Uygulama Windows'ta çalışıyor ama çalıştırılan programlar için olan bellek sınırını ve düşük bütünlük düzeyini henüz ayrıca test etmedim.
 - Çalıştırdığın program sınırlı bir ortamda çalışıyor ama ağa erişebiliyor. Güvenmediğin kodu çalıştırma.
 
 ## Lisans

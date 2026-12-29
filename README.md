@@ -69,7 +69,7 @@ Built with Electron, React, TypeScript, Vite, Monaco Editor, xterm.js, SQLite (`
 
 ## Known issues
 
-- I haven't tested it on a real Windows PC yet. The installer and the Windows build were only tried under Wine, with a hidden window. The memory limit and the low integrity level don't work under Wine, so both are still untested.
+- The app works on Windows, but I haven't tested the memory limit and the low integrity level for running programs separately yet.
 - The program you run is limited, but it still has network access. Don't run code you don't trust.
 
 ## License
