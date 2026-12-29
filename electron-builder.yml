@@ -8,6 +8,8 @@ extraResources:
   - { from: build/icon.png, to: build/icon.png }
   # GCC and clangd, made by "npm run toolchain"
   - { from: toolchain, to: toolchain }
+extraFiles:
+  - { from: LICENSE, to: LICENSE.txt }
 electronLanguages: [tr, en-US]
 npmRebuild: false
 win:
