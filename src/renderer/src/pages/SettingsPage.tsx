@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
 import { STANDARDS, stdName, type CppStd, type Settings } from '@shared/types'
-import { dropModels } from '../components/EditorPane'
 import { addWorkspace, applyBoot, editor, notify, removeWorkspace, switchWorkspace, updateSettings, useStore } from '../store'
 
 const KEYS: [string, string][] = [
@@ -21,7 +20,7 @@ export function SettingsPage() {
     setSure(false); await editor.flush()
     const r = await window.api.importData()
     if (r.error) notify(r.error)
-    if (r.boot) { dropModels(); applyBoot(r.boot); useStore.setState(x => ({ epoch: x.epoch + 1, results: {}, builds: {}, hints: {}, reveals: {}, answers: {}, answerResult: {} })); notify('Veriler yüklendi. Önceki verilerin yedeği: ' + r.path) }
+    if (r.boot) { editor.drop(); applyBoot(r.boot); useStore.setState(x => ({ epoch: x.epoch + 1, results: {}, builds: {}, hints: {}, reveals: {}, answers: {}, answerResult: {} })); notify('Veriler yüklendi. Önceki verilerin yedeği: ' + r.path) }
   }
   return (
     <>

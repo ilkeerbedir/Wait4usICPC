@@ -1,5 +1,4 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { monaco } from './monaco'
 
 const inline = (s: string): ReactNode[] => s.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((p, i) =>
   p.startsWith('`') && p.endsWith('`') && p.length > 2 ? <code key={i}>{p.slice(1, -1)}</code> : p.startsWith('**') && p.length > 4 ? <strong key={i}>{p.slice(2, -2)}</strong> : p)
@@ -7,7 +6,7 @@ const inline = (s: string): ReactNode[] => s.split(/(`[^`]+`|\*\*[^*]+\*\*)/).ma
 /** Read-only code in the editor's colors. */
 export function Code({ children, lang = 'cpp' }: { children: string; lang?: string }) {
   const [html, setHtml] = useState('')
-  useEffect(() => { let on = true; if (lang === 'cpp') void monaco.editor.colorize(children, 'cpp', { tabSize: 4 }).then(h => { if (on) setHtml(h) }); return () => { on = false } }, [children, lang])
+  useEffect(() => { let on = true; if (lang === 'cpp') void import('./monaco').then(({ monaco }) => monaco.editor.colorize(children, 'cpp', { tabSize: 4 })).then(h => { if (on) setHtml(h) }); return () => { on = false } }, [children, lang])
   // colorize escapes the code itself, its output only contains span and br elements
   return html ? <pre className="block" dangerouslySetInnerHTML={{ __html: html.replace(/<br\/>$/, '') }} /> : <pre className="block">{children}</pre>
 }

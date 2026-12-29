@@ -2,7 +2,7 @@ import { Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, Lightbulb } fr
 import { useEffect, useRef, useState } from 'react'
 import { isAnswerType, type PublicQuestion, type Target } from '@shared/types'
 import { clock, Code, Inline, Text } from '../lib/text'
-import { contestOf, currentList, neighbour, nextHint, open, question, solved as isSolved, startTimer, stateOf, step, toggleBookmark, track, useStore } from '../store'
+import { contestOf, currentList, neighbour, nextHint, open, question, solved as isSolved, startTimer, stateOf, step, toggleBookmark, track, useParts, useStore } from '../store'
 
 export const levelClass = { Kolay: 'ok', Orta: 'warn', Zor: 'bad' } as const
 
@@ -28,7 +28,7 @@ export function TaskPanel() {
 }
 
 function Task({ q }: { q: PublicQuestion }) {
-  const s = useStore(), list = currentList(s), pad = (n: number): string => String(n).padStart(2, '0'), contest = !!contestOf(s), solved = isSolved(s, q.id) && !contest, r = s.reveals[q.id]
+  const s = useParts('qid', 'states', 'contests', 'questions', 'reveals'), list = currentList(s), pad = (n: number): string => String(n).padStart(2, '0'), contest = !!contestOf(s), solved = isSolved(s, q.id) && !contest, r = s.reveals[q.id]
   const extra = track(s, q.topicId, true).filter(x => !isSolved(s, x.id)), done = solved && !q.extra && extra.length > 0 && list.every(x => isSolved(s, x.id))
   return (
     <div className="task">
@@ -59,7 +59,7 @@ function Solution({ children }: { children: string }) {
 }
 
 function Answer({ q, solved }: { q: PublicQuestion; solved: boolean }) {
-  const s = useStore(), value = s.answers[q.id] ?? (solved ? stateOf(s, q.id).answer ?? '' : ''), result = s.answerResult[q.id]
+  const s = useParts('states', 'answers', 'answerResult'), value = s.answers[q.id] ?? (solved ? stateOf(s, q.id).answer ?? '' : ''), result = s.answerResult[q.id]
   const change = (v: string): void => useStore.setState(x => ({ answers: { ...x.answers, [q.id]: v }, answerResult: Object.fromEntries(Object.entries(x.answerResult).filter(([k]) => k !== q.id)) }))
   return (
     <>

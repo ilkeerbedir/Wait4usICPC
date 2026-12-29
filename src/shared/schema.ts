@@ -36,6 +36,12 @@ const question = z.strictObject({
 
 const pack = z.strictObject({ id, title: text, topics: z.array(z.strictObject({ id, questions: z.array(question) })).min(1) })
 
+/** For the packs that ship with the app. The tests check them against the schema, so checking them again at every start would only cost time. */
+export function trustedPack(json: string): Pack {
+  const p = JSON.parse(json) as Pack
+  for (const t of p.topics) for (const q of t.questions) if (q.type === 'truefalse') q.options = ['Doğru', 'Yanlış']
+  return p
+}
 export function parsePack(json: string): { pack: Pack } | { error: string } {
   let data: unknown
   try { data = JSON.parse(json) } catch (e) { return { error: 'Dosya geçerli JSON değil: ' + (e as Error).message } }

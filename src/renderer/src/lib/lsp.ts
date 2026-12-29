@@ -5,7 +5,7 @@ import { completion, language_server, monaco } from './monaco'
 
 type Doc = { uri: string; path: string; dir: string }
 let doc: Doc | null = null, info: CompilerInfo | null = null, model: monaco.editor.ITextModel | null = null, std: CppStd = 'c++17'
-let seq = 0, version = 0, opened = false, stale = 0, sub: monaco.IDisposable | null = null
+let seq = 0, version = 0, opened = false, openStd = '', timer = 0, stale = 0, sub: monaco.IDisposable | null = null
 const wait = new Map<number, (v: any) => void>()
 
 const send = (m: object): void => void window.api.lspSend(JSON.stringify({ jsonrpc: '2.0', ...m }))
@@ -17,11 +17,11 @@ const request = <T>(method: string, params: object): Promise<T | null> => new Pr
   send({ id, method, params })
 })
 const at = (p: monaco.IPosition): object => ({ textDocument: { uri: doc!.uri }, position: { line: p.lineNumber - 1, character: p.column - 1 } })
-const usable = (m: monaco.editor.ITextModel): boolean => language_server.on && opened && m === model
+const usable = (m: monaco.editor.ITextModel): boolean => language_server.on && opened && !timer && m === model
 const range = (r: any): { -readonly [K in keyof monaco.IRange]: number } => ({ startLineNumber: r.start.line + 1, startColumn: r.start.character + 1, endLineNumber: r.end.line + 1, endColumn: r.end.character + 1 })
 
 export async function connect(c: CompilerInfo | null): Promise<void> {
-  language_server.on = false; opened = false; info = c; wait.clear()
+  language_server.on = false; opened = false; info = c; wait.clear(); clearTimeout(timer); timer = 0
   if (!c?.found || !(doc = await window.api.lspStart())) return
   const r = await request('initialize', {
     processId: null, rootUri: null,
@@ -33,21 +33,26 @@ export async function connect(c: CompilerInfo | null): Promise<void> {
   open()
 }
 
-/** Points clangd at the code of the current question. Only one document is open at a time. */
+/** Points clangd at the code of the current question. The short wait keeps it quiet while the user leafs through questions. */
 export function attach(m: monaco.editor.ITextModel | null, chosen: CppStd, needed?: CppStd): void {
   sub?.dispose(); sub = null
   if (model && !model.isDisposed()) monaco.editor.setModelMarkers(model, 'clangd', [])
-  model = m; std = effectiveStd(chosen, needed)
-  if (m) sub = m.onDidChangeContent(() => { stale = 0; if (language_server.on && opened) notify('textDocument/didChange', { textDocument: { uri: doc!.uri, version: ++version }, contentChanges: [{ text: m.getValue() }] }) })
-  open()
+  model = m; std = effectiveStd(chosen, needed); stale = 0
+  if (m) sub = m.onDidChangeContent(() => { stale = 0; if (language_server.on && opened && !timer) change(m.getValue()) })
+  clearTimeout(timer); timer = window.setTimeout(() => { timer = 0; open() }, 350)
 }
+const change = (text: string): void => notify('textDocument/didChange', { textDocument: { uri: doc!.uri, version: ++version }, contentChanges: [{ text }] })
 function open(): void {
-  if (!language_server.on) return
-  if (opened) { notify('textDocument/didClose', { textDocument: { uri: doc!.uri } }); opened = false }
-  if (!model) return
-  const cmd = [info!.path, ...(info!.name === 'clang++' ? [] : ['-xc++']), '-std=' + std, '-Wall', '-Wextra', '-c', doc!.path]
-  notify('workspace/didChangeConfiguration', { settings: { compilationDatabaseChanges: { [doc!.path]: { workingDirectory: doc!.dir, compilationCommand: cmd } } } })
-  notify('textDocument/didOpen', { textDocument: { uri: doc!.uri, languageId: 'cpp', version: ++version, text: model.getValue() } })
+  if (!language_server.on || timer) return
+  if (!model) { if (opened) { notify('textDocument/didClose', { textDocument: { uri: doc!.uri } }); opened = false } return }
+  if (std !== openStd || !opened) {
+    const cmd = [info!.path, ...(info!.name === 'clang++' ? [] : ['-xc++']), '-std=' + std, '-Wall', '-Wextra', '-c', doc!.path]
+    notify('workspace/didChangeConfiguration', { settings: { compilationDatabaseChanges: { [doc!.path]: { workingDirectory: doc!.dir, compilationCommand: cmd } } } })
+    openStd = std
+  }
+  // an open document only gets new text: clangd can then reuse the headers it has already read
+  if (opened) change(model.getValue())
+  else notify('textDocument/didOpen', { textDocument: { uri: doc!.uri, languageId: 'cpp', version: ++version, text: model.getValue() } })
   opened = true; stale = 0
 }
 /** After a real compilation g++ has the last word: clangd's marks are hidden until the code changes again. */

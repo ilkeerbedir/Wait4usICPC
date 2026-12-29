@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
+import { constants, setPriority } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { CompilerInfo } from '@shared/types'
@@ -15,8 +16,10 @@ export class LanguageServer {
     this.stop()
     if (!c.found || !c.clangd) return null
     mkdirSync(this.dir, { recursive: true })
-    const p = (this.proc = spawn(c.clangd, ['--background-index=false', '--clang-tidy=false', '--header-insertion=never', '--limit-results=60', '--pch-storage=memory', '-j=3', '--log=error', `--query-driver=${c.path.replace(/\\/g, '/')}`],
+    const p = (this.proc = spawn(c.clangd, ['--background-index=false', '--clang-tidy=false', '--header-insertion=never', '--limit-results=60', '--pch-storage=memory', '-j=2', '--log=error', `--query-driver=${c.path.replace(/\\/g, '/')}`],
       { cwd: this.dir, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] }))
+    // completion may wait a little, the window and the terminal may not
+    try { if (p.pid) setPriority(p.pid, constants.priority.PRIORITY_BELOW_NORMAL) } catch { /* not allowed here */ }
     this.buffer = Buffer.alloc(0)
     p.stdout!.on('data', (d: Buffer) => { if (p === this.proc) this.read(d) })
     p.stdin!.on('error', () => {})

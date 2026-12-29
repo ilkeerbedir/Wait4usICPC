@@ -1,12 +1,10 @@
-import { useEffect, type CSSProperties } from 'react'
-import { BottomPanel } from './components/BottomPanel'
-import { EditorPane } from './components/EditorPane'
-import { Splitter } from './components/Splitter'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { StatusBar } from './components/StatusBar'
-import { TaskPanel } from './components/TaskPanel'
 import { TopBar } from './components/TopBar'
 import { Pages } from './pages/Pages'
 import { activeContest, check, editor, endContest, formatCode, get, go, runCode, step, stopRun, updateSettings, useStore, zoom } from './store'
+
+const Work = lazy(() => import('./Work'))
 
 /** Matches on the typed character where possible, so the shortcuts also work on a Turkish keyboard. */
 function onKey(e: KeyboardEvent): void {
@@ -31,7 +29,7 @@ function onKey(e: KeyboardEvent): void {
 }
 
 export function App() {
-  const view = useStore(s => s.view), v = useStore(s => s.settings), max = useStore(s => s.bottomMax), notice = useStore(s => s.notice), contest = useStore(activeContest)
+  const view = useStore(s => s.view), [work, setWork] = useState(false), notice = useStore(s => s.notice), contest = useStore(activeContest)
   useEffect(() => { window.addEventListener('keydown', onKey, true); return () => window.removeEventListener('keydown', onKey, true) }, [])
   useEffect(() => {
     if (!contest) return
@@ -39,21 +37,12 @@ export function App() {
     return () => clearTimeout(t)
   }, [contest])
 
-  const setPct = (k: 'leftPct' | 'bottomPct') => (n: number): void => useStore.setState(s => ({ settings: { ...s.settings, [k]: n } }))
-  const cols: CSSProperties = { gridTemplateColumns: v.leftOpen ? `${v.leftPct}% 1px minmax(0, 1fr)` : '0 0 minmax(0, 1fr)' }
-  const rows: CSSProperties = { gridTemplateRows: !v.bottomOpen ? 'minmax(0, 1fr) 0 0' : max ? '0 0 minmax(0, 1fr)' : `minmax(0, 1fr) 1px ${v.bottomPct}%` }
+  // the editor is loaded when the home page is on the screen, or at once if a question is opened earlier
+  useEffect(() => { if (view === 'work') setWork(true); else if (!work) { const t = setTimeout(() => setWork(true), 900); return () => clearTimeout(t) } }, [view, work])
   return (
     <div className="app">
       <TopBar />
-      <main className={"work" + (v.leftOpen ? "" : " no-left")} hidden={view !== 'work'} style={cols}>
-        <TaskPanel />
-        <Splitter dir="x" label="Görev paneli genişliği" value={v.leftPct} min={22} max={55} onChange={setPct('leftPct')} onDone={n => void updateSettings({ leftPct: n })} />
-        <section className={"right" + (v.bottomOpen ? "" : " no-bottom") + (v.bottomOpen && max ? " no-editor" : "")} style={rows}>
-          <EditorPane />
-          <Splitter dir="y" label="Terminal yüksekliği" value={v.bottomPct} min={14} max={75} onChange={setPct('bottomPct')} onDone={n => void updateSettings({ bottomPct: n })} />
-          <BottomPanel />
-        </section>
-      </main>
+      {work && <Suspense fallback={view === 'work' ? <main className="work" /> : null}><Work /></Suspense>}
       {view !== 'work' && <Pages />}
       <StatusBar />
       {notice && <div className="notice" role="status">{notice}</div>}

@@ -14,7 +14,7 @@ app.setName('Wait4usICPC')
 if (process.env.W4U_DATA) app.setPath('userData', process.env.W4U_DATA) // separate data folder for tests
 
 // The interface is served from its own secure scheme instead of file://
-protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }])
+protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, codeCache: true } }])
 if (!app.requestSingleInstanceLock()) app.quit()
 
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.svg': 'image/svg+xml' }
@@ -59,9 +59,9 @@ app.whenReady().then(() => {
     e => send('run-event', e), () => void detect()
   )
   const clangd = new LanguageServer(join(build, 'lsp'), m => send('lsp', m))
-  async function detect(): Promise<CompilerInfo> {
+  async function detect(again = false): Promise<CompilerInfo> {
     ready = false; clangd.stop(); send('compiler', null)
-    try { compiler = await judge.ask<CompilerInfo>({ op: 'detect', path: db.settings().compilerPath }) }
+    try { compiler = await judge.ask<CompilerInfo>({ op: 'detect', path: db.settings().compilerPath, again }) }
     catch (e) { compiler = { ...compiler, found: false, error: (e as Error).message } }
     ready = true; send('compiler', compiler)
     return compiler
@@ -85,12 +85,12 @@ app.whenReady().then(() => {
   const api: Record<string, (...a: any[]) => unknown> = {
     boot,
     compiler: () => (ready ? compiler : null),
-    detect,
+    detect: () => detect(true),
     pickCompiler: async () => {
       const r = await dialog.showOpenDialog(win!, { title: 'g++ veya clang++ dosyasını seç', properties: ['openFile'], filters: WIN ? [{ name: 'Derleyici', extensions: ['exe'] }] : [] })
       if (r.canceled) return null
       db.setSettings({ compilerPath: r.filePaths[0] })
-      return detect()
+      return detect(true)
     },
     setSettings: (p: Partial<Settings>) => { db.setSettings(p); return db.settings() },
     draft: (ws: string, id: string) => db.draft(ws, id),
@@ -120,7 +120,7 @@ app.whenReady().then(() => {
     stop: (runId: number) => judge.ask({ op: 'stop', runId }),
     openTarget: (url: string) => { if (TARGET_URL.test(url)) return shell.openExternal(url) },
     study: (sec: number, id: string | null) => { if (sec > 0 && sec <= 60) db.addStudy(Math.round(sec), id && packs.get(id) ? id : null) },
-    stats: () => db.stats(new Set(packs.publicList().map(q => q.id))),
+    stats: () => db.stats(packs.ids()),
     addWorkspace: (n: string) => { const name = n.trim().slice(0, 24); if (name) db.addWorkspace(name); return db.workspaces() },
     removeWorkspace: (n: string) => { db.removeWorkspace(n); return db.workspaces() },
     startContest: (minutes: number, ids: string[]) => {

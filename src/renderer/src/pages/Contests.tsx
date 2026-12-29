@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { contestEnd, contestScore, type Contest, type Difficulty, type QuestionType } from '@shared/types'
 import { levelClass } from '../components/TaskPanel'
 import { clock, Inline } from '../lib/text'
-import { activeContest, endContest, open, solved, startContest, useStore } from '../store'
+import { activeContest, endContest, findQuestion, open, solved, startContest, useStore } from '../store'
 
 /** Repairing or completing given code is practice, not a contest problem. */
 const CONTEST_TYPES: QuestionType[] = ['program', 'function', 'algorithm', 'timed']
@@ -58,7 +58,7 @@ function Entries({ c }: { c: Contest }) {
   const s = useStore()
   return (
     <table className="list"><tbody>{c.entries.map((e, i) => {
-      const q = s.questions.find(q => q.id === e.question)
+      const q = findQuestion(s, e.question)
       return <tr key={e.question}><td className="num">{String.fromCharCode(65 + i)}</td><td>{q ? <button type="button" className="link" onClick={() => void open(q.id)}><Inline>{q.title}</Inline></button> : e.question}</td><td>{q && <span className={levelClass[q.difficulty]}>{q.difficulty}</span>}</td><td className="num">{e.wrong ? `${e.wrong} yanlış` : ''}</td><td className="num">{e.solvedAt !== null ? <span className="ok">{Math.floor((e.solvedAt - c.startedAt) / 60000)}. dakikada çözüldü</span> : <span className="passive">çözülmedi</span>}</td></tr>
     })}</tbody></table>
   )

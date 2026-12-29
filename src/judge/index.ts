@@ -6,7 +6,7 @@ import { Compiler, type Paths } from './compiler'
 import { crashReason, run, type Handle } from './run'
 
 export type JudgeRequest =
-  | { op: 'detect'; path: string }
+  | { op: 'detect'; path: string; again: boolean }
   | { op: 'check'; question: Question; code: string; std: CppStd; warnings: boolean }
   | { op: 'run'; runId: number; question: Question | null; code: string; std: CppStd; warnings: boolean; stdin?: string }
   | { op: 'input'; runId: number; text: string }
@@ -19,7 +19,7 @@ const emit = (event: RunEvent): void => port.postMessage({ event })
 
 async function handle(m: JudgeRequest): Promise<unknown> {
   switch (m.op) {
-    case 'detect': return compiler.detect(m.path)
+    case 'detect': return compiler.detect(m.path, m.again)
     case 'check': return check(compiler, m.question, m.code, m)
     case 'run': {
       const b = await compiler.compile(m.code, { std: effectiveStd(m.std, m.question?.std), warnings: m.warnings, fast: !!m.question && isFastType(m.question.type), harness: m.question?.harness })

@@ -3,13 +3,13 @@ import { useEffect, useState } from 'react'
 import { QUESTION_TYPES, type Note } from '@shared/types'
 import { levelClass } from '../components/TaskPanel'
 import { dayKey, Inline } from '../lib/text'
-import { open, solved, stateOf, toggleBookmark, topicOf, useStore } from '../store'
+import { findQuestion, open, solved, stateOf, toggleBookmark, topicOf, useStore } from '../store'
 
 export function QuestionRows({ ids, extra }: { ids: string[]; extra?: (id: string) => string }) {
   const s = useStore()
   return (
     <ul className="rows">{ids.map(id => {
-      const q = s.questions.find(x => x.id === id), st = stateOf(s, id)
+      const q = findQuestion(s, id), st = stateOf(s, id)
       return q && (
         <li key={id}>
           <button type="button" className="row" onClick={() => void open(id)}><span className="name"><Inline>{q.title}</Inline>{solved(s, id) && <Check size={15} className="ok" aria-label="Çözüldü" />}</span><span>{topicOf(s, q.topicId).tr}</span><span>{extra ? extra(id) : QUESTION_TYPES[q.type]}</span><span className={levelClass[q.difficulty]}>{q.difficulty}</span></button>
@@ -41,7 +41,7 @@ export function Wrong() {
 export function Notes() {
   const s = useStore(), [list, setList] = useState<Note[] | null>(null), [find, setFind] = useState('')
   useEffect(() => { void window.api.notes().then(setList) }, [])
-  const low = (t: string): string => t.toLocaleLowerCase('tr'), shown = (list ?? []).map(n => ({ n, q: s.questions.find(q => q.id === n.question) })).filter(x => x.q && low(x.q.title + ' ' + x.n.body).includes(low(find)))
+  const low = (t: string): string => t.toLocaleLowerCase('tr'), shown = (list ?? []).map(n => ({ n, q: findQuestion(s, n.question) })).filter(x => x.q && low(x.q.title + ' ' + x.n.body).includes(low(find)))
   return (
     <>
       <h1>Notlarım</h1>

@@ -2,12 +2,12 @@ import { Bookmark, Check, CodeXml, Settings } from 'lucide-react'
 import { Fragment, useEffect, useState } from 'react'
 import { contestEnd, QUESTION_TYPES } from '@shared/types'
 import { clock, Inline } from '../lib/text'
-import { activeContest, contestOf, currentList, firstOpen, get, go, isDone, open, question, solved, stateOf, topicOf, topicQuestions, track, useStore } from '../store'
+import { activeContest, contestOf, currentList, firstOpen, get, go, isDone, open, question, solved, stateOf, topicOf, topicQuestions, track, useParts, useStore } from '../store'
 import { PAGES } from '../pages/Pages'
 import { Menu } from './Menu'
 
 export function TopBar() {
-  const s = useStore(), q = question(s), topic = topicOf(s, q.topicId), list = currentList(s), work = s.view === 'work', contest = contestOf(s)
+  const s = useParts('view', 'qid', 'states', 'contests', 'questions'), q = question(s), topic = topicOf(s, q.topicId), list = currentList(s), work = s.view === 'work', contest = contestOf(s)
   const page = PAGES.find(p => p.id === s.view)
   return (
     <header className="top">
@@ -33,7 +33,7 @@ export function TopBar() {
 }
 
 function CourseMenu() {
-  const s = useStore(), current = topicOf(s, question(s).topicId).course
+  const s = useParts('qid', 'states', 'questions'), current = topicOf(s, question(s).topicId).course
   return (
     <Menu className="crumb" label="Kurs seç" button={s.courses.find(c => c.id === current)?.title}>
       {close => <ul className="pick">{s.courses.map(c => {
@@ -45,7 +45,7 @@ function CourseMenu() {
 }
 
 function TopicMenu({ course, name }: { course: string; name: string }) {
-  const s = useStore(), current = question(s).topicId
+  const s = useParts('qid', 'states', 'questions'), current = question(s).topicId
   return (
     <Menu className="crumb" label="Konu seç" button={name}>
       {close => <ul className="pick">{s.curriculum.filter(t => t.course === course).map(t => {

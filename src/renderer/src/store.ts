@@ -1,9 +1,9 @@
 import { create } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
 import {
   contestWorkspace, effectiveStd, isAnswerType, QUESTION_TYPES, stdName,
   type Boot, type CheckResult, type CompileResult, type CompilerInfo, type Contest, type PublicQuestion, type QuestionState, type Reveal, type RunEvent, type Settings
 } from '@shared/types'
-import { connect, yieldToCompiler } from './lib/lsp'
 import { paint, shell } from './lib/shell'
 import { mb } from './lib/text'
 
@@ -16,7 +16,6 @@ export interface State extends Boot {
   compiler: CompilerInfo | null
   run: { id: number; phase: 'compile' | 'run' } | null
   checking: boolean
-  unsaved: boolean
   /** Goes up after an import, so the editor reloads its drafts. */
   epoch: number
   /** Per question: last check, last build, opened hints, explanation and answer in progress. */
@@ -33,21 +32,42 @@ export interface State extends Boot {
 export const useStore = create<State>(() => ({}) as State)
 export const get = useStore.getState
 const set = useStore.setState
+/** Renders again only when one of the named parts changes. Reading the whole store would redraw the screen on every small update. */
+export function useParts(...keys: (keyof State)[]): State { useStore(useShallow(s => keys.map(k => s[k]))); return get() }
 /** Kept apart, because it changes with every key press and only the status bar needs it. */
 export const useCursor = create<{ line: number; column: number }>(() => ({ line: 1, column: 1 }))
 
 /** The Monaco component plugs itself in here. */
 export const editor = {
-  value: (): string => '', flush: async (): Promise<void> => {}, reset: (): void => {}, focus: (): void => {},
+  value: (): string => '', flush: async (): Promise<void> => {}, reset: (): void => {}, focus: (): void => {}, drop: (): void => {},
   goto: (_l: number, _c: number): void => {}, action: async (_id: string): Promise<void> => {}
 }
+/** The editor's language server client, loaded together with the editor. */
+export const language = { yieldToCompiler: (): void => {} }
 export const formatCode = (): Promise<void> => editor.action('editor.action.formatDocument')
 
 // --- selectors ---
-export const question = (s: State = get()): PublicQuestion => s.questions.find(q => q.id === s.qid)!
-export const topicQuestions = (s: State, topicId: string): PublicQuestion[] => s.questions.filter(q => q.topicId === topicId)
+interface Shelf { byId: Map<string, PublicQuestion>; topics: Map<string, { all: PublicQuestion[]; path: PublicQuestion[]; extra: PublicQuestion[] }>; path: PublicQuestion[] }
+const shelves = new WeakMap<PublicQuestion[], Shelf>()
+/** The question list sorted into topics, built once per list. */
+function shelf(l: PublicQuestion[]): Shelf {
+  let r = shelves.get(l)
+  if (r) return r
+  shelves.set(l, (r = { byId: new Map(), topics: new Map(), path: [] }))
+  for (const q of l) {
+    let t = r.topics.get(q.topicId)
+    if (!t) r.topics.set(q.topicId, (t = { all: [], path: [], extra: [] }))
+    r.byId.set(q.id, q); t.all.push(q); (q.extra ? t.extra : t.path).push(q)
+    if (!q.extra) r.path.push(q)
+  }
+  return r
+}
+const NO_QUESTIONS: PublicQuestion[] = []
+export const findQuestion = (s: State, id: string): PublicQuestion | undefined => shelf(s.questions).byId.get(id)
+export const question = (s: State = get()): PublicQuestion => findQuestion(s, s.qid)!
+export const topicQuestions = (s: State, topicId: string): PublicQuestion[] => shelf(s.questions).topics.get(topicId)?.all ?? NO_QUESTIONS
 /** Path questions or extra practice of a topic. */
-export const track = (s: State, topicId: string, extra: boolean): PublicQuestion[] => topicQuestions(s, topicId).filter(q => !!q.extra === extra)
+export const track = (s: State, topicId: string, extra: boolean): PublicQuestion[] => shelf(s.questions).topics.get(topicId)?.[extra ? 'extra' : 'path'] ?? NO_QUESTIONS
 export const topicOf = (s: State, id: string) => s.curriculum.find(t => t.id === id)!
 export const EMPTY: QuestionState = { solvedAt: null, firstTry: false, wrong: 0, hints: 0, bookmarked: false, due: null, answer: null, lastVerdict: null }
 export const stateOf = (s: State, id: string): QuestionState => s.states[id] ?? EMPTY
@@ -56,7 +76,7 @@ export const activeContest = (s: State = get()): Contest | null => s.contests.fi
 /** The running contest, if the question on screen belongs to it. */
 export const contestOf = (s: State = get()): Contest | null => { const c = activeContest(s); return c?.entries.some(e => e.question === s.qid) ? c : null }
 /** The questions the user is moving through: the contest, the path of the topic or its extra practice. */
-export const currentList = (s: State = get()): PublicQuestion[] => { const c = contestOf(s); return c ? c.entries.map(e => s.questions.find(q => q.id === e.question)!).filter(Boolean) : track(s, question(s).topicId, !!question(s).extra) }
+export const currentList = (s: State = get()): PublicQuestion[] => { const c = contestOf(s); return c ? c.entries.map(e => findQuestion(s, e.question)!).filter(Boolean) : track(s, question(s).topicId, !!question(s).extra) }
 export const isDone = (s: State, id: string): boolean => { const c = contestOf(s); return c ? c.entries.some(e => e.question === id && e.solvedAt !== null) : solved(s, id) }
 export const workspaceOf = (s: State = get()): string => { const c = contestOf(s); return c ? contestWorkspace(c.id) : s.settings.workspace }
 /** In answer questions the code stays locked until the answer is right, otherwise running it would give the answer away. */
@@ -71,16 +91,14 @@ export async function start(): Promise<void> {
   const [b, compiler] = await Promise.all([api.boot(), api.compiler()])
   const qid = b.questions.some(q => q.id === b.settings.lastQuestion) ? b.settings.lastQuestion : b.questions[0].id
   set({
-    ...b, compiler, qid, view: 'home', lesson: b.lessons[0]?.id ?? '', leftTab: 'task', bottomTab: 'terminal', bottomMax: false, run: null, checking: false, unsaved: false, epoch: 0,
+    ...b, compiler, qid, view: 'home', lesson: b.lessons[0]?.id ?? '', leftTab: 'task', bottomTab: 'terminal', bottomMax: false, run: null, checking: false, epoch: 0,
     results: {}, builds: {}, hints: {}, reveals: {}, answers: {}, answerResult: {}, deadline: {}, stdin: '', useStdin: false, notice: b.packErrors.length ? 'Yüklenemeyen soru paketi var: ' + b.packErrors[0] : ''
   })
   shell.host = { command, input: t => { const r = get().run; if (r) void api.input(r.id, t) }, eof: () => { const r = get().run; if (r) void api.eof(r.id) }, stop: stopRun }
   shell.term.options.fontSize = b.settings.terminalFontSize
   let greeted = false
   const ready = (c: CompilerInfo | null): void => {
-    if (!c) return
-    void connect(c)
-    if (greeted) return
+    if (!c || greeted) return
     greeted = true
     shell.print(c.found ? `${stdName(get().settings.std)} hazır.` : paint('yellow', 'C++ derleyicisi bulunamadı. ') + 'Ayarlar sayfasındaki Derleyici bölümünden g++.exe dosyasını seç.')
   }
@@ -96,15 +114,19 @@ export async function start(): Promise<void> {
 
 async function loadExtras(id: string): Promise<void> {
   const [hints, r] = await Promise.all([api.hints(id), api.reveal(id)])
-  set(s => { const reveals = { ...s.reveals }; if (r) reveals[id] = r; else delete reveals[id]; return { hints: { ...s.hints, [id]: hints }, reveals } })
+  const s = get(), patch: Partial<State> = {}
+  if (hints.length !== (s.hints[id]?.length ?? 0)) patch.hints = { ...s.hints, [id]: hints }
+  if (!r !== !s.reveals[id]) { patch.reveals = { ...s.reveals }; if (r) patch.reveals[id] = r; else delete patch.reveals[id] }
+  if (patch.hints || patch.reveals) set(patch)
 }
 
 // --- moving around ---
 export async function open(id: string): Promise<void> {
   if (get().run) stopRun()
   await editor.flush()
-  set({ qid: id, view: 'work', leftTab: 'task', bottomTab: get().bottomTab === 'input' ? 'input' : 'terminal' })
-  void updateSettings({ lastQuestion: id }); void loadExtras(id)
+  // one update instead of several, so the screen is drawn once
+  set(s => ({ qid: id, view: 'work', leftTab: 'task', bottomTab: s.bottomTab === 'input' ? 'input' : 'terminal', settings: { ...s.settings, lastQuestion: id } }))
+  void api.setSettings({ lastQuestion: id }); void loadExtras(id)
 }
 export const go = (view: View): void => { void editor.flush(); set({ view }) }
 export const openLesson = (id: string): void => { set({ lesson: id }); go('lessons') }
@@ -114,7 +136,7 @@ export const firstOpen = (s: State, list: PublicQuestion[]): string => { const l
 export function neighbour(d: 1 | -1, s: State = get()): string | null {
   const near = (l: PublicQuestion[]): string | null => l[l.findIndex(q => q.id === s.qid) + d]?.id ?? null
   if (contestOf(s)) return near(currentList(s))
-  const q = question(s), path = s.questions.filter(x => !x.extra)
+  const q = question(s), path = shelf(s.questions).path
   if (!q.extra) return near(path)
   const no = topicOf(s, q.topicId).no
   return near(currentList(s)) ?? (d < 0 ? track(s, q.topicId, false).at(-1) : path.find(x => topicOf(s, x.topicId).no > no))?.id ?? null
@@ -126,7 +148,7 @@ export async function updateSettings(p: Partial<Settings>): Promise<void> {
   await api.setSettings(p)
 }
 export const zoom = (d: 1 | -1): void => { const n = Math.min(28, Math.max(11, get().settings.fontSize + d)); void updateSettings({ fontSize: n }) }
-export function applyBoot(b: Boot): void { set(s => ({ ...b, qid: b.questions.some(q => q.id === s.qid) ? s.qid : b.questions[0].id })) }
+export function applyBoot(b: Boot): void { set(s => ({ ...b, qid: shelf(b.questions).byId.has(s.qid) ? s.qid : b.questions[0].id })) }
 
 // --- workspaces ---
 export async function switchWorkspace(name: string): Promise<void> { await editor.flush(); await updateSettings({ workspace: name }) }
@@ -175,7 +197,7 @@ export async function runCode(): Promise<void> {
   try { await api.run(id, q.id, editor.value(), s.useStdin ? s.stdin : undefined) }
   catch (e) { set({ run: null }); shell.setMode('shell'); shell.print(paint('red', (e as Error).message)) }
 }
-const setBuild = (id: string, r: CompileResult): void => { set(s => ({ builds: { ...s.builds, [id]: r } })); yieldToCompiler() }
+const setBuild = (id: string, r: CompileResult): void => { set(s => ({ builds: { ...s.builds, [id]: r } })); language.yieldToCompiler() }
 function onRun(e: RunEvent): void {
   const r = get().run
   if (!r || r.id !== e.runId) return

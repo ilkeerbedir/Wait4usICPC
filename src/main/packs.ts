@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { parsePack } from '@shared/schema'
+import { parsePack, trustedPack } from '@shared/schema'
 import { isAnswerType, type Course, type CurriculumTopic, type Lesson, type Limits, type Pack, type PublicQuestion, type Question } from '@shared/types'
 
 const LIMITS: Limits = { timeMs: 2000, memoryMb: 256 }
@@ -12,6 +12,7 @@ export class Packs {
   lessons: Lesson[]
   packs: (Pack & { builtin: boolean; file: string })[] = []
   errors: string[] = []
+  private list: PublicQuestion[] | null = null
   private index = new Map<string, { q: Question; topicId: string; packId: string }>()
 
   constructor(private builtinDir: string, private userDir: string) {
@@ -24,10 +25,10 @@ export class Packs {
   }
 
   load(): void {
-    this.packs = []; this.errors = []; this.index.clear()
+    this.packs = []; this.errors = []; this.index.clear(); this.list = null
     for (const [dir, builtin] of [[this.builtinDir, true], [this.userDir, false]] as const) {
       for (const f of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'curriculum.json').sort()) {
-        const r = parsePack(readFileSync(join(dir, f), 'utf8'))
+        const json = readFileSync(join(dir, f), 'utf8'), r = builtin ? { pack: trustedPack(json) } : parsePack(json)
         const error = 'error' in r ? r.error : this.conflict(r.pack)
         if (error || !('pack' in r)) { this.errors.push(`${f}: ${error}`); continue }
         this.packs.push({ ...r.pack, builtin, file: join(dir, f) })
@@ -67,15 +68,17 @@ export class Packs {
   }
 
   get(id: string): Question | null { return this.index.get(id)?.q ?? null }
+  ids(): Set<string> { return new Set(this.index.keys()) }
   topicOf(id: string): string | null { return this.index.get(id)?.topicId ?? null }
 
   /** Answers, solutions, hints and hidden tests never reach the interface. */
   publicList(): PublicQuestion[] {
+    if (this.list) return this.list
     const order = new Map(this.curriculum.map(c => [c.id, c.no]))
-    return [...this.index.values()].sort((a, b) => order.get(a.topicId)! - order.get(b.topicId)!).map(({ q, topicId, packId }) => {
+    return (this.list = [...this.index.values()].sort((a, b) => order.get(a.topicId)! - order.get(b.topicId)!).map(({ q, topicId, packId }) => {
       const { answer: _a, tests, why: _w, solution: _s, harness: _h, hints, ...rest } = q
       return { ...rest, topicId, packId, hintCount: hints.length, testCount: tests?.length ?? 0, hiddenCount: tests?.filter(t => t.hidden).length ?? 0, limits: { ...LIMITS, ...q.limits } }
-    })
+    }))
   }
 
   checkAnswer(q: Question, answer: string): boolean {

@@ -1,7 +1,8 @@
 import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { copyFile, cp, mkdir, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { copyFile, cp, mkdir, readdir, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises'
+import { constants, setPriority } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
 import { parseDiagnostics, relocate } from '@shared/diagnostics'
 import { STANDARDS, type CompileResult, type CompilerInfo, type CppStd } from '@shared/types'
@@ -76,11 +77,31 @@ export class Compiler {
   runner = ''
   private rt = ''
   private cache = new Map<string, Built>()
+  /** Precompiled bits/stdc++.h, one for each set of flags. */
+  private pch = new Map<string, 'busy' | 'ready' | 'failed'>()
   private seq = 0
   constructor(private paths: Paths) {}
 
-  async detect(custom: string): Promise<CompilerInfo> {
-    this.cache.clear(); this.runner = ''; this.rt = ''; this.info = NONE
+  /** Everything the prepared helper files depend on. */
+  private async stamp(custom: string, path: string): Promise<string> {
+    const n = this.paths.native, s = await stat(path)
+    return createHash('sha1').update(JSON.stringify([custom, this.paths.toolchain, path, s.size, s.mtimeMs, await readFile(join(n, 'rt.cpp'), 'utf8'), await readFile(join(n, 'runner.cpp'), 'utf8')])).digest('hex')
+  }
+  /** Uses the result of an earlier start if the compiler has not changed. */
+  private async remembered(custom: string): Promise<boolean> {
+    try {
+      const m = JSON.parse(await readFile(join(this.paths.build, 'ready.json'), 'utf8')) as { stamp: string; info: CompilerInfo; runner: string }
+      if (m.stamp !== await this.stamp(custom, m.info.path) || !existsSync(join(this.paths.build, 'tools', 'rt.o')) || (m.info.sandbox && !existsSync(m.runner))) return false
+      for (const d of await readdir(this.paths.build)) if (d.startsWith('job-')) await rm(join(this.paths.build, d), { recursive: true, force: true }).catch(() => {})
+      this.info = m.info; this.runner = m.runner; this.rt = '../tools/rt.o'
+      return true
+    } catch { return false }
+  }
+  forget(): void { rm(join(this.paths.build, 'ready.json'), { force: true }).catch(() => {}) }
+
+  async detect(custom: string, again = false): Promise<CompilerInfo> {
+    this.cache.clear(); this.pch.clear(); this.runner = ''; this.rt = ''; this.info = NONE
+    if (!again && await this.remembered(custom)) return this.info
     await rm(this.paths.build, { recursive: true, force: true }).catch(() => {})
     await mkdir(join(this.paths.build, 'tools'), { recursive: true })
     let error: string | undefined
@@ -90,7 +111,10 @@ export class Compiler {
       const clang = /clang/i.test(v), version = /(\d+\.\d+\.\d+)/.exec(v.replace(/\([^)]*\)/g, ''))?.[1] ?? /(\d+\.\d+)/.exec(v)?.[1] ?? '?'
       this.info = { ...NONE, found: true, path, name: clang ? 'clang++' : 'g++', version, clangd: findClangd(this.paths.toolchain) }
       const failed = await this.prepare()
-      if (failed === null) return this.info
+      if (failed === null) {
+        await writeFile(join(this.paths.build, 'ready.json'), JSON.stringify({ stamp: await this.stamp(custom, path), info: this.info, runner: this.runner })).catch(() => {})
+        return this.info
+      }
       error ??= failed
     }
     return (this.info = { ...NONE, error })
@@ -119,9 +143,28 @@ export class Compiler {
     return null
   }
 
-  private exec(args: string[], cwd: string, timeout = 60000): Promise<{ code: number | null; text: string }> {
+  private pchDir(o: { std: CppStd; fast: boolean }): string { return `pch/${o.std}-${o.fast ? 'O2' : 'O0'}` }
+  /** Reading bits/stdc++.h is most of the work in a compilation, so after its first use a precompiled copy is made in the background. */
+  private async precompile(o: { std: CppStd; fast: boolean }, flags: string[]): Promise<void> {
+    const name = this.pchDir(o)
+    if (this.info.name !== 'g++' || this.pch.has(name)) return
+    this.pch.set(name, 'busy')
+    const dir = join(this.paths.build, name, 'bits'), file = join(dir, 'stdc++.h.gch')
+    if (existsSync(file)) { this.pch.set(name, 'ready'); return }
+    try {
+      await mkdir(dir, { recursive: true })
+      await writeFile(join(dir, 'all.h'), '#include <bits/stdc++.h>\n')
+      const r = await this.exec([...flags, '-w', '-x', 'c++-header', 'all.h', '-o', 'part.gch'], dir, 180000, true)
+      if (r.code !== 0) throw new Error(r.text)
+      await rename(join(dir, 'part.gch'), file) // a half written file is never used
+      this.pch.set(name, 'ready')
+    } catch { this.pch.set(name, 'failed'); rm(dir, { recursive: true, force: true }).catch(() => {}) }
+  }
+
+  private exec(args: string[], cwd: string, timeout = 60000, quiet = false): Promise<{ code: number | null; text: string }> {
     return new Promise(res => {
       const p = spawn(this.info.path, args, { cwd, env: cleanEnv(this.info.path), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+      if (quiet && p.pid) try { setPriority(p.pid, constants.priority.PRIORITY_LOW) } catch { /* not allowed here */ }
       let text = ''
       const add = (d: Buffer): void => { if (text.length < 400000) text += d.toString('utf8') }
       p.stdout.on('data', add); p.stderr.on('data', add)
@@ -139,11 +182,18 @@ export class Compiler {
     await mkdir(dir, { recursive: true })
     await writeFile(join(dir, 'main.cpp'), code.endsWith('\n') ? code : code + '\n')
     if (o.harness) await writeFile(join(dir, 'harness.cpp'), '#include "main.cpp"\n' + o.harness)
-    const args = ['-std=' + o.std, ...(o.fast ? ['-O2', '-fno-finite-loops'] : ['-O0']), ...(o.warnings ? ['-Wall', '-Wextra'] : ['-w']),
+    const flags = ['-std=' + o.std, ...(o.fast ? ['-O2', '-fno-finite-loops'] : ['-O0'])], bits = /^[ \t]*#[ \t]*include[ \t]*<bits\/stdc\+\+\.h>/m.test(code)
+    const args = [...flags, ...(o.warnings ? ['-Wall', '-Wextra'] : ['-w']),
       '-fdiagnostics-color=never', o.harness ? 'harness.cpp' : 'main.cpp', this.rt, '-o', 'program' + EXE,
       // std::print lives in a separate library in MinGW builds of GCC
       ...(WIN && o.std === 'c++23' && this.info.name === 'g++' ? ['-lstdc++exp'] : [])]
-    const t0 = performance.now(), r = await this.exec(args, dir), ms = Math.round(performance.now() - t0)
+    const name = this.pchDir(o), quick = bits && this.pch.get(name) === 'ready'
+    const t0 = performance.now()
+    let r = await this.exec(quick ? ['-I../' + name, ...args] : args, dir)
+    if (quick && r.code !== 0 && /pch|precompiled|\.gch/i.test(r.text)) { this.pch.set(name, 'failed'); r = await this.exec(args, dir) } // some systems cannot map the file
+    else if (bits) void this.precompile(o, flags)
+    if (r.code === -1) this.forget() // the compiler did not even start, so look for it again next time
+    const ms = Math.round(performance.now() - t0)
     const diagnostics = relocate(parseDiagnostics(r.text), code)
     if (r.code !== 0 && !diagnostics.some(d => d.severity === 'error')) diagnostics.unshift({ line: 1, column: 1, severity: 'error', message: r.text.split('\n').find(Boolean)?.slice(0, 300) ?? 'Derleme başarısız', tr: null })
     const b: Built = { result: { ok: r.code === 0, ms, diagnostics, raw: r.text.slice(0, 20000) }, exe: join(dir, 'program' + EXE), dir }

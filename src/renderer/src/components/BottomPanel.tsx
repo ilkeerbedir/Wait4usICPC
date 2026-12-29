@@ -2,10 +2,10 @@ import { ChevronDown, CircleAlert, Maximize2, Minimize2, Trash2, TriangleAlert }
 import { useEffect, useRef } from 'react'
 import { shell } from '../lib/shell'
 import { mb } from '../lib/text'
-import { editor, updateSettings, useStore, type BottomTab } from '../store'
+import { editor, updateSettings, useParts, useStore, type BottomTab } from '../store'
 
 export function BottomPanel() {
-  const s = useStore(), tab = s.bottomTab, r = s.results[s.qid], b = s.builds[s.qid]
+  const s = useParts('bottomTab', 'bottomMax', 'qid', 'results', 'builds'), tab = s.bottomTab, r = s.results[s.qid], b = s.builds[s.qid]
   const T = ({ id, children }: { id: BottomTab; children: string }) => <button type="button" role="tab" aria-selected={tab === id} onClick={() => useStore.setState({ bottomTab: id })}>{children}</button>
   const clear = (): void => { if (tab === 'input') useStore.setState({ stdin: '' }); else { shell.clear(); shell.term.focus() } }
   return (
