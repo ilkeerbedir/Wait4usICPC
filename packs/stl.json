@@ -1,0 +1,1173 @@
+{
+ "id": "stl",
+ "title": "STL ve Lambda",
+ "topics": [
+  {
+   "id": "stl-kaplar",
+   "questions": [
+    {
+     "id": "stl-bits",
+     "type": "mcq",
+     "title": "Kısa başlangıç",
+     "difficulty": "Kolay",
+     "subtopic": "Yarışma başlığı",
+     "body": "Buradan sonra yarışmacıların kullandığı kısa başlangıcı kullanacağız: `#include <bits/stdc++.h>` GCC’de bütün standart kütüphaneyi getirir, `using namespace std;` ise `std::` yazmayı gereksiz kılar.\n\nBüyük bir projede neden kullanılmaz?",
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    vector<int> v = {3, 1, 2};\n    sort(v.begin(), v.end());\n    cout << v[0];\n}\n",
+     "options": [
+      "Derlenmez",
+      "Programı yavaş çalıştırır",
+      "Derlemeyi uzatır, ad çakışmalarına yol açar ve her derleyicide yoktur",
+      "Yalnızca C dilinde çalışır"
+     ],
+     "answer": 2,
+     "hints": [
+      "Bütün kütüphaneyi almak çalışma süresini mi, derleme süresini mi etkiler?"
+     ],
+     "why": "Yarışmada hız kazandırır, projede sorun çıkarır. İkisini ayrı alışkanlık olarak tut."
+    },
+    {
+     "id": "stl-push-back",
+     "type": "output",
+     "title": "Büyüyen dizi",
+     "difficulty": "Kolay",
+     "subtopic": "vector",
+     "body": "`push_back(x)` sona ekler, `pop_back()` sondakini atar, `back()` sondakini gösterir.\n\nBu program ne yazar?",
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    vector<int> v;\n    v.push_back(4);\n    v.push_back(7);\n    v.push_back(9);\n    v.pop_back();\n    v.push_back(1);\n    cout << v.size() << \" \" << v.back() << \" \" << v[1];\n\n    return 0;\n}\n",
+     "answer": "3 1 7",
+     "hints": [
+      "Her satırdan sonra vektörü kâğıda yaz."
+     ],
+     "why": "{4} → {4, 7} → {4, 7, 9} → {4, 7} → {4, 7, 1}. Boyutu baştan bilmediğinde `push_back` kullanılır."
+    },
+    {
+     "id": "stl-suz",
+     "type": "function",
+     "title": "Yalnızca çiftler",
+     "difficulty": "Kolay",
+     "subtopic": "vector",
+     "body": "Dizideki çift sayıları, sırası bozulmadan yeni bir vektörde döndür.",
+     "input": "Fonksiyonunu hazır bir `main` çağırır, sen yalnızca fonksiyonu yaz. Örneklerde önce eleman sayısı, sonra elemanlar gelir.",
+     "examples": [
+      {
+       "in": "5\n1 2 3 4 6",
+       "out": "3: 2 4 6"
+      },
+      {
+       "in": "2\n1 3",
+       "out": "0:"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> ciftler(const vector<int>& v) {\n    // Kodunu buraya yaz\n    \n    return {-1};\n}\n",
+     "cursor": {
+      "line": 6,
+      "column": 5
+     },
+     "tests": [
+      {
+       "in": "5\n1 2 3 4 6",
+       "out": "3: 2 4 6"
+      },
+      {
+       "in": "2\n1 3",
+       "out": "0:"
+      },
+      {
+       "in": "1\n0",
+       "out": "1: 0",
+       "hidden": true
+      },
+      {
+       "in": "3\n-2 -3 -4",
+       "out": "2: -2 -4",
+       "hidden": true
+      }
+     ],
+     "harness": "int main() { int n; cin >> n; vector<int> v(n); for (int& x : v) cin >> x; auto c = ciftler(v); cout << c.size() << \":\"; for (int x : c) cout << \" \" << x; }\n",
+     "hints": [
+      "Boş bir vektörle başla, koşula uyanı `push_back` ile ekle."
+     ],
+     "why": "Sonucun boyutu baştan belli olmadığı için `push_back` tam yeri. \"Süz ve biriktir\" kalıbı.",
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> ciftler(const vector<int>& v) {\n    vector<int> cevap;\n    for (int x : v) {\n        if (x % 2 == 0) cevap.push_back(x);\n    }\n    return cevap;\n}\n"
+    },
+    {
+     "id": "stl-set-ilk",
+     "type": "output",
+     "title": "Tekrarsız ve sıralı",
+     "difficulty": "Kolay",
+     "subtopic": "set",
+     "body": "`set` her değeri bir kez tutar ve küçükten büyüğe dizer. `insert` ekler, `count(x)` var mı diye bakar (1 ya da 0).\n\nBu program ne yazar?",
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    set<int> s;\n    for (int x : {5, 3, 5, 1, 3}) s.insert(x);\n    cout << s.size() << \" \" << s.count(4) << \" \" << *s.begin();\n\n    return 0;\n}\n",
+     "answer": "3 0 1",
+     "hints": [
+      "Aynı değer ikinci kez eklenince ne olur?"
+     ],
+     "why": "Küme {1, 3, 5} olur. Boyut 3, 4 yok, ilk eleman (en küçük) 1."
+    },
+    {
+     "id": "stl-at-nali",
+     "type": "program",
+     "title": "Dört farklı renk",
+     "difficulty": "Kolay",
+     "subtopic": "Codeforces tarzı",
+     "body": "Elinde renkleri sayılarla verilen dört nal var. Hepsinin farklı renkte olmasını istiyorsun. En az kaç yeni nal almalısın?",
+     "input": "Tek satırda dört sayı.",
+     "output": "Alınacak nal sayısı.",
+     "constraints": [
+      "1 ≤ renk ≤ 10⁹"
+     ],
+     "examples": [
+      {
+       "in": "1 7 3 3",
+       "out": "1"
+      },
+      {
+       "in": "7 7 7 7",
+       "out": "3"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // Kodunu buraya yaz\n    \n    return 0;\n}\n",
+     "cursor": {
+      "line": 6,
+      "column": 5
+     },
+     "tests": [
+      {
+       "in": "1 7 3 3",
+       "out": "1"
+      },
+      {
+       "in": "7 7 7 7",
+       "out": "3"
+      },
+      {
+       "in": "1 2 3 4",
+       "out": "0",
+       "hidden": true
+      },
+      {
+       "in": "1000000000 5 1000000000 5",
+       "out": "2",
+       "hidden": true
+      }
+     ],
+     "hints": [
+      "Elinde kaç **farklı** renk var?",
+      "Renkler 10⁹’a kadar. Sayma dizisi açılabilir mi? Başka hangi kap işe yarar?"
+     ],
+     "why": "Cevap 4 - farklı renk sayısı. Değerler büyükse sayma dizisi yerine `set` kullanılır.",
+     "targets": [
+      {
+       "site": "Codeforces",
+       "name": "228A Is your horseshoe on the other hoof?",
+       "level": "800",
+       "url": "https://codeforces.com/problemset/problem/228/A"
+      }
+     ],
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    set<int> s;\n    for (int i = 0; i < 4; ++i) {\n        int x;\n        cin >> x;\n        s.insert(x);\n    }\n    cout << 4 - s.size();\n\n    return 0;\n}\n"
+    },
+    {
+     "id": "stl-tekrar-var-mi",
+     "type": "function",
+     "title": "Tekrar eden var mı?",
+     "difficulty": "Kolay",
+     "subtopic": "LeetCode tarzı",
+     "body": "Dizide herhangi bir değer en az iki kez geçiyorsa `true` döndür.",
+     "input": "Fonksiyonunu hazır bir `main` çağırır, sen yalnızca fonksiyonu yaz. Örneklerde önce eleman sayısı, sonra elemanlar gelir.",
+     "constraints": [
+      "1 ≤ eleman sayısı ≤ 100000"
+     ],
+     "examples": [
+      {
+       "in": "4\n1 2 3 1",
+       "out": "true"
+      },
+      {
+       "in": "4\n1 2 3 4",
+       "out": "false"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool tekrarVar(const vector<int>& v) {\n    // Kodunu buraya yaz\n    \n    return false;\n}\n",
+     "cursor": {
+      "line": 6,
+      "column": 5
+     },
+     "tests": [
+      {
+       "in": "4\n1 2 3 1",
+       "out": "true"
+      },
+      {
+       "in": "4\n1 2 3 4",
+       "out": "false"
+      },
+      {
+       "in": "1\n5",
+       "out": "false",
+       "hidden": true
+      },
+      {
+       "in": "2\n-7 -7",
+       "out": "true",
+       "hidden": true
+      },
+      {
+       "in": "6\n1000000000 2 3 4 5 1000000000",
+       "out": "true",
+       "hidden": true
+      }
+     ],
+     "harness": "int main() { int n; cin >> n; vector<int> v(n); for (int& x : v) cin >> x; cout << (tekrarVar(v) ? \"true\" : \"false\"); }\n",
+     "hints": [
+      "Sırayla ilerlerken gördüklerini bir kümede tut. Sıradaki zaten oradaysa?",
+      "Her çifti karşılaştırmak 100000 eleman için kaç adım eder?"
+     ],
+     "why": "Kümede aramak çok hızlı olduğu için tek geçiş yeter. Bütün çiftleri denemek 5 milyar adım eder ve süre biter. `unordered_set` sıralama yapmaz ama aramada daha hızlıdır.",
+     "targets": [
+      {
+       "site": "LeetCode",
+       "name": "217. Contains Duplicate",
+       "level": "Easy",
+       "url": "https://leetcode.com/problems/contains-duplicate/"
+      }
+     ],
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool tekrarVar(const vector<int>& v) {\n    unordered_set<int> gorulen;\n    for (int x : v) {\n        if (gorulen.count(x)) return true;\n        gorulen.insert(x);\n    }\n    return false;\n}\n"
+    },
+    {
+     "id": "stl-map-ilk",
+     "type": "output",
+     "title": "Sözlük",
+     "difficulty": "Orta",
+     "subtopic": "map",
+     "body": "`map<string, int>` bir anahtara bir değer bağlar. `m[\"elma\"]` yoksa 0 değeriyle oluşturulur. Gezerken anahtarlar sıralı gelir.\n\nBu program ne yazar?",
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    map<string, int> m;\n    for (string x : {\"can\", \"ali\", \"ali\"}) m[x]++;\n    for (auto [ad, sayi] : m) cout << ad << sayi << \" \";\n\n    return 0;\n}\n",
+     "answer": "ali2 can1",
+     "hints": [
+      "`m[x]++` ilk kez görülen kelime için 0’ı 1 yapar.",
+      "Döngüde sıra ekleme sırası mı, alfabe sırası mı?"
+     ],
+     "why": "ali 2, can 1 kez geçiyor ve alfabe sırasıyla yazılıyor. Sayma dizisinin her türden anahtarla çalışan hali budur."
+    },
+    {
+     "id": "stl-kayit",
+     "type": "program",
+     "title": "Kullanıcı adı alınmış",
+     "difficulty": "Orta",
+     "subtopic": "Codeforces tarzı",
+     "body": "Siteye sırayla kayıt istekleri geliyor. İsim boşsa `OK` yaz. Alınmışsa sonuna 1’den başlayarak kullanılmayan ilk sayıyı ekleyip yeni adı yaz: `ali`, sonra `ali1`, `ali2`...",
+     "input": "İlk satırda `n`. Sonraki `n` satırda yalnızca küçük harflerden oluşan isimler.",
+     "output": "Her istek için `OK` ya da yeni ad.",
+     "constraints": [
+      "1 ≤ n ≤ 100000",
+      "1 ≤ uzunluk ≤ 32"
+     ],
+     "examples": [
+      {
+       "in": "4\nali\nveli\nali\nali",
+       "out": "OK\nOK\nali1\nali2"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n\n    // Kodunu buraya yaz\n    \n    return 0;\n}\n",
+     "cursor": {
+      "line": 9,
+      "column": 5
+     },
+     "tests": [
+      {
+       "in": "4\nali\nveli\nali\nali",
+       "out": "OK\nOK\nali1\nali2"
+      },
+      {
+       "in": "1\nx",
+       "out": "OK",
+       "hidden": true
+      },
+      {
+       "in": "3\naa\na\naa",
+       "out": "OK\nOK\naa1",
+       "hidden": true
+      }
+     ],
+     "hints": [
+      "Her ismin kaç kez istendiğini saymak yeter mi?",
+      "`map<string, int>` ile sayıyı tut. 0 ise OK, değilse isim + sayı."
+     ],
+     "why": "`m[ad]` daha önce kaç kez istendiğini verir. Yazdırdıktan sonra bir artırılır.",
+     "targets": [
+      {
+       "site": "Codeforces",
+       "name": "4C Registration System",
+       "level": "1300",
+       "url": "https://codeforces.com/problemset/problem/4/C"
+      }
+     ],
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    map<string, int> m;\n    while (n--) {\n        string ad;\n        cin >> ad;\n        if (m[ad] == 0) cout << \"OK\\n\";\n        else cout << ad << m[ad] << \"\\n\";\n        ++m[ad];\n    }\n\n    return 0;\n}\n"
+    },
+    {
+     "id": "stl-iki-toplam",
+     "type": "function",
+     "title": "Toplamı hedef olan iki eleman",
+     "difficulty": "Orta",
+     "subtopic": "LeetCode tarzı",
+     "body": "Toplamı `hedef` olan iki farklı elemanın numaralarını küçükten büyüğe döndür. Tam bir cevap olduğu garanti.",
+     "input": "Fonksiyonunu hazır bir `main` çağırır, sen yalnızca fonksiyonu yaz. Örneklerde önce eleman sayısı, sonra elemanlar gelir.",
+     "constraints": [
+      "2 ≤ eleman sayısı ≤ 100000"
+     ],
+     "examples": [
+      {
+       "in": "4 9\n2 7 11 15",
+       "out": "0 1"
+      },
+      {
+       "in": "3 6\n3 2 4",
+       "out": "1 2"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> ikiToplam(const vector<int>& v, int hedef) {\n    // Kodunu buraya yaz\n    \n    return {0, 0};\n}\n",
+     "cursor": {
+      "line": 6,
+      "column": 5
+     },
+     "tests": [
+      {
+       "in": "4 9\n2 7 11 15",
+       "out": "0 1"
+      },
+      {
+       "in": "3 6\n3 2 4",
+       "out": "1 2"
+      },
+      {
+       "in": "2 6\n3 3",
+       "out": "0 1",
+       "hidden": true,
+       "note": "Aynı değer iki farklı yerde olabilir."
+      },
+      {
+       "in": "5 -8\n-1 -2 -3 -4 -5",
+       "out": "2 4",
+       "hidden": true
+      }
+     ],
+     "harness": "int main() { int n, h; cin >> n >> h; vector<int> v(n); for (int& x : v) cin >> x; auto c = ikiToplam(v, h); if (c.size() == 2) cout << c[0] << \" \" << c[1]; }\n",
+     "limits": {
+      "timeMs": 1000
+     },
+     "hints": [
+      "v[i] için aradığın eş hangi sayı?",
+      "O sayıyı daha önce gördün mü, gördüysen neredeydi? Bunu hangi kap hatırlar?"
+     ],
+     "why": "`hedef - v[i]` daha önce geçtiyse cevap bulundu. Değilse v[i] ve numarası sözlüğe yazılır. İç içe iki döngüyü tek döngüye indiren bu fikir, LeetCode’un 1 numaralı sorusudur.",
+     "targets": [
+      {
+       "site": "LeetCode",
+       "name": "1. Two Sum",
+       "level": "Easy",
+       "url": "https://leetcode.com/problems/two-sum/"
+      },
+      {
+       "site": "LeetCode",
+       "name": "1512. Number of Good Pairs",
+       "level": "Easy",
+       "url": "https://leetcode.com/problems/number-of-good-pairs/"
+      }
+     ],
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> ikiToplam(const vector<int>& v, int hedef) {\n    unordered_map<int, int> yer;\n    for (int i = 0; i < (int)v.size(); ++i) {\n        auto it = yer.find(hedef - v[i]);\n        if (it != yer.end()) return {it->second, i};\n        yer[v[i]] = i;\n    }\n    return {};\n}\n"
+    },
+    {
+     "id": "stl-anagram",
+     "type": "function",
+     "title": "Aynı harfler mi?",
+     "difficulty": "Orta",
+     "subtopic": "LeetCode tarzı",
+     "body": "İki kelime aynı harflerden, aynı sayıda oluşuyorsa `true` döndür. `kalem` ve `melak` gibi.",
+     "input": "Fonksiyonunu hazır bir `main` çağırır, sen yalnızca fonksiyonu yaz.",
+     "examples": [
+      {
+       "in": "kalem melak",
+       "out": "true"
+      },
+      {
+       "in": "araba baraj",
+       "out": "false"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool anagram(const string& a, const string& b) {\n    // Kodunu buraya yaz\n    \n    return false;\n}\n",
+     "cursor": {
+      "line": 6,
+      "column": 5
+     },
+     "tests": [
+      {
+       "in": "kalem melak",
+       "out": "true"
+      },
+      {
+       "in": "araba baraj",
+       "out": "false"
+      },
+      {
+       "in": "a a",
+       "out": "true",
+       "hidden": true
+      },
+      {
+       "in": "aab ab",
+       "out": "false",
+       "hidden": true
+      },
+      {
+       "in": "aabb abab",
+       "out": "true",
+       "hidden": true
+      }
+     ],
+     "harness": "int main() { string a, b; cin >> a >> b; cout << (anagram(a, b) ? \"true\" : \"false\"); }\n",
+     "hints": [
+      "Harf sayıları eşitse kelimeler anagramdır. Nasıl karşılaştırırsın?",
+      "Birinci kelime için artır, ikinci için azalt. Sonunda hepsi kaç olmalı?"
+     ],
+     "why": "Tek sayaç dizisi yeter: hepsi 0 ise harfler dengeli. Uzunluk farklıysa zaten olamaz.",
+     "targets": [
+      {
+       "site": "LeetCode",
+       "name": "242. Valid Anagram",
+       "level": "Easy",
+       "url": "https://leetcode.com/problems/valid-anagram/"
+      },
+      {
+       "site": "LeetCode",
+       "name": "383. Ransom Note",
+       "level": "Easy",
+       "url": "https://leetcode.com/problems/ransom-note/"
+      }
+     ],
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool anagram(const string& a, const string& b) {\n    int fark[26] = {};\n    for (char c : a) ++fark[c - 'a'];\n    for (char c : b) --fark[c - 'a'];\n    for (int f : fark) {\n        if (f != 0) return false;\n    }\n    return true;\n}\n"
+    },
+    {
+     "id": "stl-ilk-tek",
+     "type": "function",
+     "title": "Tekrar etmeyen ilk harf",
+     "difficulty": "Orta",
+     "subtopic": "LeetCode tarzı",
+     "body": "Metinde yalnızca bir kez geçen ilk harfin numarasını döndür. Yoksa -1.",
+     "input": "Fonksiyonunu hazır bir `main` çağırır, sen yalnızca fonksiyonu yaz.",
+     "examples": [
+      {
+       "in": "aabcb",
+       "out": "3"
+      },
+      {
+       "in": "aabb",
+       "out": "-1"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint ilkTek(const string& s) {\n    // Kodunu buraya yaz\n    \n    return -2;\n}\n",
+     "cursor": {
+      "line": 6,
+      "column": 5
+     },
+     "tests": [
+      {
+       "in": "aabcb",
+       "out": "3"
+      },
+      {
+       "in": "aabb",
+       "out": "-1"
+      },
+      {
+       "in": "z",
+       "out": "0",
+       "hidden": true
+      },
+      {
+       "in": "zaaz",
+       "out": "-1",
+       "hidden": true
+      },
+      {
+       "in": "baac",
+       "out": "0",
+       "hidden": true
+      }
+     ],
+     "harness": "int main() { string s; cin >> s; cout << ilkTek(s); }\n",
+     "hints": [
+      "Bir harfin tek olduğunu metnin sonunu görmeden bilebilir misin?",
+      "Birinci geçiş say, ikinci geçiş ilk 1’i bul."
+     ],
+     "why": "İki geçiş toplamda 2n adım, hâlâ çok hızlı. İkinci geçiş metin üzerinde yapılır, sayaç dizisi üzerinde değil, çünkü \"ilk\" metindeki sıraya göre.",
+     "targets": [
+      {
+       "site": "LeetCode",
+       "name": "387. First Unique Character in a String",
+       "level": "Easy",
+       "url": "https://leetcode.com/problems/first-unique-character-in-a-string/"
+      }
+     ],
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint ilkTek(const string& s) {\n    int sayac[26] = {};\n    for (char c : s) ++sayac[c - 'a'];\n    for (int i = 0; i < (int)s.size(); ++i) {\n        if (sayac[s[i] - 'a'] == 1) return i;\n    }\n    return -1;\n}\n"
+    },
+    {
+     "id": "stl-yigin",
+     "type": "output",
+     "title": "Üst üste tabaklar",
+     "difficulty": "Orta",
+     "subtopic": "stack",
+     "body": "`stack` yığındır: `push` üste koyar, `pop` üsttekini alır, `top` üsttekini gösterir. Son giren ilk çıkar.\n\nBu program ne yazar?",
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    stack<int> s;\n    s.push(1);\n    s.push(2);\n    s.pop();\n    s.push(3);\n    while (!s.empty()) {\n        cout << s.top();\n        s.pop();\n    }\n\n    return 0;\n}\n",
+     "answer": "31",
+     "hints": [
+      "Tabakları çiz. `pop` hangisini alır?"
+     ],
+     "why": "1, 2 konur, 2 alınır, 3 konur. Yukarıdan aşağı 3 ve 1 kalır."
+    },
+    {
+     "id": "stl-parantez",
+     "type": "function",
+     "title": "Parantezler doğru mu?",
+     "difficulty": "Orta",
+     "subtopic": "LeetCode tarzı",
+     "body": "Metin yalnızca `( ) [ ] { }` içeriyor. Her açılan parantez doğru türle ve doğru sırada kapanıyorsa `true` döndür.",
+     "input": "Fonksiyonunu hazır bir `main` çağırır, sen yalnızca fonksiyonu yaz.",
+     "constraints": [
+      "1 ≤ uzunluk ≤ 100000"
+     ],
+     "examples": [
+      {
+       "in": "()[]{}",
+       "out": "true"
+      },
+      {
+       "in": "(]",
+       "out": "false"
+      },
+      {
+       "in": "([{}])",
+       "out": "true"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool gecerli(const string& s) {\n    // Kodunu buraya yaz\n    \n    return false;\n}\n",
+     "cursor": {
+      "line": 6,
+      "column": 5
+     },
+     "tests": [
+      {
+       "in": "()[]{}",
+       "out": "true"
+      },
+      {
+       "in": "(]",
+       "out": "false"
+      },
+      {
+       "in": "([{}])",
+       "out": "true"
+      },
+      {
+       "in": "(",
+       "out": "false",
+       "hidden": true,
+       "note": "Açık kalan parantez var mı diye baktın mı?"
+      },
+      {
+       "in": ")",
+       "out": "false",
+       "hidden": true,
+       "note": "Yığın boşken `top()` çağırmak programı çökertir."
+      },
+      {
+       "in": "([)]",
+       "out": "false",
+       "hidden": true
+      },
+      {
+       "in": "(()))",
+       "out": "false",
+       "hidden": true
+      }
+     ],
+     "harness": "int main() { string s; cin >> s; cout << (gecerli(s) ? \"true\" : \"false\"); }\n",
+     "hints": [
+      "Kapanan bir parantez hangi açılanla eşleşmeli? İlk açılan mı, son açılan mı?",
+      "Açılanları yığına koy. Kapanan gelince üsttekine bak.",
+      "Metin bittiğinde yığında bir şey kalırsa bu ne demek?"
+     ],
+     "why": "Son açılan ilk kapanmalı, bu tam olarak yığın demek. Üç hata durumu var: yığın boşken kapanan, türü uymayan, sonda açık kalan.",
+     "targets": [
+      {
+       "site": "LeetCode",
+       "name": "20. Valid Parentheses",
+       "level": "Easy",
+       "url": "https://leetcode.com/problems/valid-parentheses/"
+      }
+     ],
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool gecerli(const string& s) {\n    stack<char> y;\n    for (char c : s) {\n        if (c == '(') y.push(')');\n        else if (c == '[') y.push(']');\n        else if (c == '{') y.push('}');\n        else {\n            if (y.empty() || y.top() != c) return false;\n            y.pop();\n        }\n    }\n    return y.empty();\n}\n"
+    },
+    {
+     "id": "stl-kuyruk",
+     "type": "output",
+     "title": "Sıraya giren",
+     "difficulty": "Orta",
+     "subtopic": "queue",
+     "body": "`queue` kuyruktur: `push` sona ekler, `front` öndekini gösterir, `pop` öndekini çıkarır. İlk giren ilk çıkar.\n\nBu program ne yazar?",
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    queue<int> q;\n    q.push(1);\n    q.push(2);\n    q.push(3);\n    for (int i = 0; i < 2; ++i) {\n        q.push(q.front());\n        q.pop();\n    }\n    cout << q.front() << \" \" << q.size();\n\n    return 0;\n}\n",
+     "answer": "3 3",
+     "hints": [
+      "Öndeki alınıp arkaya geçince sıra nasıl değişir?"
+     ],
+     "why": "{1,2,3} → {2,3,1} → {3,1,2}. Öndeki 3. Çizge konusunda kuyruk başrolde olacak."
+    },
+    {
+     "id": "stl-tas-kirma",
+     "type": "program",
+     "title": "En ağır iki taş",
+     "difficulty": "Orta",
+     "subtopic": "LeetCode tarzı",
+     "body": "Her turda en ağır iki taş çarpıştırılır. Ağırlıkları eşitse ikisi de yok olur, değilse farkları kadar bir taş kalır. Sonunda en fazla bir taş kalır. Onun ağırlığını yazdır, hiç kalmazsa 0.\n\n`priority_queue<int>` her zaman en büyüğü `top()` ile verir.",
+     "input": "İlk satırda `n`, ikinci satırda ağırlıklar.",
+     "output": "Kalan ağırlık.",
+     "constraints": [
+      "1 ≤ n ≤ 100000",
+      "1 ≤ ağırlık ≤ 1000"
+     ],
+     "examples": [
+      {
+       "in": "6\n2 7 4 1 8 1",
+       "out": "1"
+      },
+      {
+       "in": "2\n5 5",
+       "out": "0"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n\n    // Kodunu buraya yaz\n    \n    return 0;\n}\n",
+     "cursor": {
+      "line": 9,
+      "column": 5
+     },
+     "tests": [
+      {
+       "in": "6\n2 7 4 1 8 1",
+       "out": "1"
+      },
+      {
+       "in": "2\n5 5",
+       "out": "0"
+      },
+      {
+       "in": "1\n9",
+       "out": "9",
+       "hidden": true
+      },
+      {
+       "in": "3\n10 4 3",
+       "out": "3",
+       "hidden": true
+      }
+     ],
+     "hints": [
+      "Her turda \"en büyük iki\" gerekiyor ve yeni taş ekleniyor. Her seferinde diziyi baştan sıralamak pahalı.",
+      "Öncelikli kuyruktan iki kez al, fark sıfır değilse geri koy."
+     ],
+     "why": "Öncelikli kuyrukta ekleme ve çıkarma yaklaşık log n adım. \"Sürekli en büyüğü/en küçüğü lazım\" cümlesini gördüğünde aklına bu gelsin.",
+     "targets": [
+      {
+       "site": "LeetCode",
+       "name": "1046. Last Stone Weight",
+       "level": "Easy",
+       "url": "https://leetcode.com/problems/last-stone-weight/"
+      }
+     ],
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    priority_queue<int> pq;\n    for (int i = 0; i < n; ++i) {\n        int x;\n        cin >> x;\n        pq.push(x);\n    }\n    while (pq.size() > 1) {\n        int a = pq.top();\n        pq.pop();\n        int b = pq.top();\n        pq.pop();\n        if (a != b) pq.push(a - b);\n    }\n    cout << (pq.empty() ? 0 : pq.top());\n\n    return 0;\n}\n"
+    },
+    {
+     "id": "stl-cogunluk",
+     "type": "function",
+     "title": "Çoğunluk kimde?",
+     "difficulty": "Orta",
+     "subtopic": "LeetCode tarzı",
+     "body": "Yarıdan **fazla** kez geçen değeri döndür. Böyle bir değer olduğu garanti.",
+     "input": "Fonksiyonunu hazır bir `main` çağırır, sen yalnızca fonksiyonu yaz. Örneklerde önce eleman sayısı, sonra elemanlar gelir.",
+     "constraints": [
+      "1 ≤ eleman sayısı ≤ 100000, değerler int aralığında"
+     ],
+     "examples": [
+      {
+       "in": "3\n3 2 3",
+       "out": "3"
+      },
+      {
+       "in": "7\n2 2 1 1 1 2 2",
+       "out": "2"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint cogunluk(const vector<int>& v) {\n    // Kodunu buraya yaz\n    \n    return 0;\n}\n",
+     "cursor": {
+      "line": 6,
+      "column": 5
+     },
+     "tests": [
+      {
+       "in": "3\n3 2 3",
+       "out": "3"
+      },
+      {
+       "in": "7\n2 2 1 1 1 2 2",
+       "out": "2"
+      },
+      {
+       "in": "1\n-8",
+       "out": "-8",
+       "hidden": true
+      },
+      {
+       "in": "5\n1000000000 1000000000 1 2 1000000000",
+       "out": "1000000000",
+       "hidden": true
+      }
+     ],
+     "harness": "int main() { int n; cin >> n; vector<int> v(n); for (int& x : v) cin >> x; cout << cogunluk(v); }\n",
+     "hints": [
+      "`unordered_map<int, int>` ile say, sayısı yarıyı geçeni döndür."
+     ],
+     "why": "Saymak yeter. Merak edersen: aynı işi hiç ek bellek kullanmadan yapan Boyer-Moore yöntemi de var, farklı olanları birbirine kırdırır.",
+     "targets": [
+      {
+       "site": "LeetCode",
+       "name": "169. Majority Element",
+       "level": "Easy",
+       "url": "https://leetcode.com/problems/majority-element/"
+      }
+     ],
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint cogunluk(const vector<int>& v) {\n    unordered_map<int, int> sayac;\n    for (int x : v) {\n        if (++sayac[x] * 2 > (int)v.size()) return x;\n    }\n    return 0;\n}\n"
+    }
+   ]
+  },
+  {
+   "id": "stl-algoritmalar",
+   "questions": [
+    {
+     "id": "alg-sort",
+     "type": "output",
+     "title": "Tek satırda sıralama",
+     "difficulty": "Kolay",
+     "subtopic": "sort",
+     "body": "`sort(v.begin(), v.end())` küçükten büyüğe sıralar. `begin` ve `end` \"başından sonuna kadar\" demektir.\n\nBu program ne yazar?",
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    vector<int> v = {5, 1, 9, 3};\n    sort(v.begin(), v.end());\n    cout << v[0] << v[1] << \" \" << v.back();\n\n    return 0;\n}\n",
+     "answer": "13 9",
+     "hints": [
+      "Sıralı hali yaz, sonra istenen numaralara bak."
+     ],
+     "why": "{1, 3, 5, 9}. İlk eleman en küçük, sondaki en büyük. Sıralama, soruların yarısında ilk adımdır."
+    },
+    {
+     "id": "alg-buyukten",
+     "type": "fill",
+     "title": "Büyükten küçüğe",
+     "difficulty": "Kolay",
+     "subtopic": "sort",
+     "body": "Diziyi büyükten küçüğe sıralayan satırı tamamla. `greater<int>()` karşılaştırmayı ters çevirir, `rbegin`/`rend` ise diziye tersten bakar.",
+     "input": "İlk satırda `n`, ikinci satırda `n` sayı.",
+     "output": "Azalan sırada sayılar.",
+     "examples": [
+      {
+       "in": "4\n3 1 4 2",
+       "out": "4 3 2 1"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v(n);\n    for (int& x : v) cin >> x;\n    sort(v.begin(), v.end(), ____);\n    for (int x : v) cout << x << \" \";\n\n    return 0;\n}\n",
+     "cursor": {
+      "line": 9,
+      "column": 30
+     },
+     "tests": [
+      {
+       "in": "4\n3 1 4 2",
+       "out": "4 3 2 1"
+      },
+      {
+       "in": "1\n5",
+       "out": "5",
+       "hidden": true
+      },
+      {
+       "in": "5\n2 2 -1 7 0",
+       "out": "7 2 2 0 -1",
+       "hidden": true
+      }
+     ],
+     "hints": [
+      "Üçüncü parametre olarak ne vermelisin?"
+     ],
+     "why": "`sort(v.begin(), v.end(), greater<int>())` ya da `sort(v.rbegin(), v.rend())`.",
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v(n);\n    for (int& x : v) cin >> x;\n    sort(v.begin(), v.end(), greater<int>());\n    for (int x : v) cout << x << \" \";\n\n    return 0;\n}\n"
+    },
+    {
+     "id": "alg-hazirlar",
+     "type": "output",
+     "title": "Hazır araçlar",
+     "difficulty": "Orta",
+     "subtopic": "algorithm, numeric",
+     "body": "`max_element` en büyüğün **yerini** verir, değer için başına `*` konur. `accumulate` toplar, `count` sayar.\n\nBu program ne yazar?",
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    vector<int> v = {3, 3, 8, 2, 1};\n    cout << accumulate(v.begin(), v.end(), 0) << \" \";\n    cout << *max_element(v.begin(), v.end()) << \" \";\n    cout << max_element(v.begin(), v.end()) - v.begin() << \" \";\n    cout << count(v.begin(), v.end(), 3);\n\n    return 0;\n}\n",
+     "answer": "17 8 2 2",
+     "hints": [
+      "`accumulate(..., 0)` kaçtan başlıyor?",
+      "`max_element(...) - v.begin()` numarayı verir."
+     ],
+     "why": "Toplam 17, en büyük 8, numarası 2, iki tane 3 var. Bunların hepsini daha önce elle yazdın, artık hazırını kullanmaya hakkın var."
+    },
+    {
+     "id": "alg-toplam-tasma",
+     "type": "mcq",
+     "title": "Sessiz taşma",
+     "difficulty": "Orta",
+     "subtopic": "accumulate",
+     "body": "`v` içinde `long long` sayılar var ve toplamları 5 milyar. `accumulate(v.begin(), v.end(), 0)` neden yanlış sonuç verir?",
+     "code": "vector<long long> v = {2000000000, 3000000000};\nlong long toplam = accumulate(v.begin(), v.end(), 0);\ncout << toplam;\n",
+     "options": [
+      "`accumulate` en fazla 1000 eleman toplar",
+      "`0` bir `int`, bu yüzden toplam `int` olarak tutulur",
+      "`v` sıralı olmalı",
+      "`accumulate` yalnızca pozitif sayılarla çalışır"
+     ],
+     "answer": 1,
+     "hints": [
+      "Toplamın türünü hangi parametre belirliyor?"
+     ],
+     "why": "Sonucun türü başlangıç değerinin türüdür. `0LL` yazınca `long long` olur. Bu hata derlenir, küçük testlerde çalışır, gizli testte patlar."
+    },
+    {
+     "id": "alg-ortanca",
+     "type": "program",
+     "title": "Kenarları at",
+     "difficulty": "Orta",
+     "subtopic": "sort",
+     "body": "Bir jüri `n` puan verdi. En yüksek bir ve en düşük bir puan atılıyor. Kalanların toplamını yazdır.",
+     "input": "İlk satırda `n`, ikinci satırda puanlar.",
+     "output": "Kalanların toplamı.",
+     "constraints": [
+      "3 ≤ n ≤ 1000",
+      "0 ≤ puan ≤ 100"
+     ],
+     "examples": [
+      {
+       "in": "5\n7 9 8 6 10",
+       "out": "24"
+      },
+      {
+       "in": "3\n5 5 5",
+       "out": "5"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v(n);\n    for (int& x : v) cin >> x;\n\n    // Kodunu buraya yaz\n    \n    return 0;\n}\n",
+     "cursor": {
+      "line": 11,
+      "column": 5
+     },
+     "tests": [
+      {
+       "in": "5\n7 9 8 6 10",
+       "out": "24"
+      },
+      {
+       "in": "3\n5 5 5",
+       "out": "5"
+      },
+      {
+       "in": "4\n0 100 0 100",
+       "out": "100",
+       "hidden": true
+      },
+      {
+       "in": "3\n1 2 3",
+       "out": "2",
+       "hidden": true
+      }
+     ],
+     "hints": [
+      "Sıraladıktan sonra atılacaklar hangi numaralarda?"
+     ],
+     "why": "Sıralayıp 1’den n - 2’ye kadar topla. Sıralamadan da olur: toplam - en büyük - en küçük. İkinci yol daha hızlı, ama n küçükken fark etmez.",
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v(n);\n    for (int& x : v) cin >> x;\n    sort(v.begin(), v.end());\n    cout << accumulate(v.begin() + 1, v.end() - 1, 0);\n\n    return 0;\n}\n"
+    },
+    {
+     "id": "alg-esitle",
+     "type": "program",
+     "title": "Ardışık komşular",
+     "difficulty": "Orta",
+     "subtopic": "Codeforces tarzı",
+     "body": "Bir hamlede, farkları en fazla 1 olan iki eleman seçip küçük olanı (eşitse herhangi birini) silebilirsin. Dizide tek eleman kalabiliyorsa `YES`, kalamıyorsa `NO` yaz.",
+     "input": "İlk satırda `t`. Her test iki satır: `n`, sonra `n` sayı.",
+     "output": "Her test için `YES` ya da `NO`.",
+     "constraints": [
+      "1 ≤ t ≤ 1000",
+      "1 ≤ n ≤ 50",
+      "1 ≤ her sayı ≤ 100"
+     ],
+     "examples": [
+      {
+       "in": "3\n3\n1 2 2\n4\n5 5 5 5\n3\n1 2 4",
+       "out": "YES\nYES\nNO"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int t;\n    cin >> t;\n\n    // Kodunu buraya yaz\n    \n    return 0;\n}\n",
+     "cursor": {
+      "line": 9,
+      "column": 5
+     },
+     "tests": [
+      {
+       "in": "3\n3\n1 2 2\n4\n5 5 5 5\n3\n1 2 4",
+       "out": "YES\nYES\nNO"
+      },
+      {
+       "in": "2\n1\n100\n3\n1 3 2",
+       "out": "YES\nYES",
+       "hidden": true,
+       "note": "Dizi sıralı gelmek zorunda değil."
+      },
+      {
+       "in": "1\n4\n1 3 4 4",
+       "out": "NO",
+       "hidden": true
+      }
+     ],
+     "hints": [
+      "Sıralı halde bakarsan hangi elemanlar birbirini silebilir?",
+      "Sıralı dizide komşu iki elemanın farkı 1’den büyükse ne olur?"
+     ],
+     "why": "Sırala. Bütün komşu farklar en fazla 1 ise küçükten başlayarak hepsi silinir. Bir yerde 2’lik boşluk varsa iki taraf birbirine hiç ulaşamaz. \"Önce sırala, sonra komşulara bak\" çok sık çıkar.",
+     "targets": [
+      {
+       "site": "Codeforces",
+       "name": "1399A Remove Smallest",
+       "level": "800",
+       "url": "https://codeforces.com/problemset/problem/1399/A"
+      }
+     ],
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int t;\n    cin >> t;\n    while (t--) {\n        int n;\n        cin >> n;\n        vector<int> v(n);\n        for (int& x : v) cin >> x;\n        sort(v.begin(), v.end());\n        bool olur = true;\n        for (int i = 1; i < n; ++i) {\n            if (v[i] - v[i - 1] > 1) olur = false;\n        }\n        cout << (olur ? \"YES\" : \"NO\") << \"\\n\";\n    }\n\n    return 0;\n}\n"
+    },
+    {
+     "id": "alg-ikizler",
+     "type": "program",
+     "title": "Bölüşmede hile",
+     "difficulty": "Orta",
+     "subtopic": "Codeforces tarzı",
+     "body": "Masada `n` madeni para var. Sen kardeşinden **kesin olarak fazla** para almak istiyorsun ama en az sayıda para alarak. Kaç para almalısın?",
+     "input": "İlk satırda `n`, ikinci satırda paraların değerleri.",
+     "output": "En az para sayısı.",
+     "constraints": [
+      "1 ≤ n ≤ 100",
+      "1 ≤ değer ≤ 100"
+     ],
+     "examples": [
+      {
+       "in": "2\n3 3",
+       "out": "2"
+      },
+      {
+       "in": "3\n2 1 2",
+       "out": "2"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v(n);\n    for (int& x : v) cin >> x;\n\n    // Kodunu buraya yaz\n    \n    return 0;\n}\n",
+     "cursor": {
+      "line": 11,
+      "column": 5
+     },
+     "tests": [
+      {
+       "in": "2\n3 3",
+       "out": "2"
+      },
+      {
+       "in": "3\n2 1 2",
+       "out": "2"
+      },
+      {
+       "in": "1\n1",
+       "out": "1",
+       "hidden": true
+      },
+      {
+       "in": "4\n1 1 1 100",
+       "out": "1",
+       "hidden": true
+      },
+      {
+       "in": "4\n5 5 5 5",
+       "out": "3",
+       "hidden": true,
+       "note": "Eşit almak yetiyor mu?"
+      }
+     ],
+     "hints": [
+      "Az sayıda parayla çok değer istiyorsan hangilerini alırsın?",
+      "Büyükten küçüğe al. Aldıkların kalanları geçince dur."
+     ],
+     "why": "Büyükten başlamak en az adetle en çok değeri verir. Aldığın toplam, toplamın yarısını kesin geçince durulur. Eşitlik yetmez.",
+     "targets": [
+      {
+       "site": "Codeforces",
+       "name": "160A Twins",
+       "level": "900",
+       "url": "https://codeforces.com/problemset/problem/160/A"
+      }
+     ],
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v(n);\n    for (int& x : v) cin >> x;\n    sort(v.rbegin(), v.rend());\n    int toplam = accumulate(v.begin(), v.end(), 0);\n    int benim = 0, adet = 0;\n    for (int x : v) {\n        benim += x;\n        ++adet;\n        if (benim > toplam - benim) break;\n    }\n    cout << adet;\n\n    return 0;\n}\n"
+    },
+    {
+     "id": "alg-tekrarlari-sil",
+     "type": "output",
+     "title": "Tekrarları temizle",
+     "difficulty": "Orta",
+     "subtopic": "unique, erase",
+     "body": "`unique` yan yana duran aynı elemanları öne toplar ve yeni sonu verir. `erase` kalan çöpü siler. Önce sıralamak gerekir.\n\nBu program ne yazar?",
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    vector<int> v = {3, 1, 2, 3, 1};\n    sort(v.begin(), v.end());\n    v.erase(unique(v.begin(), v.end()), v.end());\n    for (int x : v) cout << x;\n    cout << \" \" << v.size();\n\n    return 0;\n}\n",
+     "answer": "123 3",
+     "hints": [
+      "Sıralı hal: 1 1 2 3 3. Yan yana tekrarlar gidince?"
+     ],
+     "why": "Sırala + unique + erase üçlüsü tekrarsız ve sıralı dizi verir. `set` ile aynı sonuç, genelde daha hızlı."
+    }
+   ]
+  },
+  {
+   "id": "lambda",
+   "questions": [
+    {
+     "id": "lambda-ilk",
+     "type": "output",
+     "title": "İsimsiz fonksiyon",
+     "difficulty": "Orta",
+     "subtopic": "Lambda",
+     "body": "`[](int x) { return x * 2; }` yerinde yazılan isimsiz bir fonksiyondur (lambda). `auto` türünü derleyiciye buldurur.",
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    auto iki = [](int x) { return x * 2; };\n    cout << iki(5) << \" \" << iki(iki(5));\n\n    return 0;\n}\n",
+     "answer": "10 20",
+     "hints": [
+      "Sıradan bir fonksiyon gibi çağrılıyor."
+     ],
+     "why": "iki(5) = 10, iki(10) = 20. Lambda en çok `sort` gibi \"nasıl karşılaştırayım?\" diye soran fonksiyonlara verilir."
+    },
+    {
+     "id": "lambda-uzunluk",
+     "type": "function",
+     "title": "Uzunluğa göre sırala",
+     "difficulty": "Orta",
+     "subtopic": "sort ve lambda",
+     "body": "Kelimeleri uzunluklarına göre küçükten büyüğe sırala. Uzunluk eşitse alfabetik olarak önce gelen önce olsun.\n\n`sort`’a verilen lambda \"a, b’den önce mi gelmeli?\" sorusuna cevap verir.",
+     "input": "Fonksiyonunu hazır bir `main` çağırır, sen yalnızca fonksiyonu yaz. Örneklerde önce eleman sayısı, sonra elemanlar gelir.",
+     "examples": [
+      {
+       "in": "4\nkedi at fil an",
+       "out": "an at fil kedi"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid sirala(vector<string>& v) {\n    sort(v.begin(), v.end(), [](const string& a, const string& b) {\n        // Kodunu buraya yaz\n        \n        return false;\n    });\n}\n",
+     "cursor": {
+      "line": 7,
+      "column": 9
+     },
+     "tests": [
+      {
+       "in": "4\nkedi at fil an",
+       "out": "an at fil kedi"
+      },
+      {
+       "in": "3\nc b a",
+       "out": "a b c",
+       "hidden": true
+      },
+      {
+       "in": "3\nuzunkelime a bb",
+       "out": "a bb uzunkelime",
+       "hidden": true
+      }
+     ],
+     "harness": "int main() { int n; cin >> n; vector<string> v(n); for (auto& x : v) cin >> x; sirala(v); for (auto& x : v) cout << x << \" \"; }\n",
+     "hints": [
+      "Uzunluklar farklıysa hangisi önce?",
+      "Uzunluklar eşitse metinleri `<` ile karşılaştır."
+     ],
+     "why": "İki aşamalı karşılaştırma kalıbı: `if (farklı) return ana ölçüt; return ikinci ölçüt;`. Eşit elemanlar için `true` dönme (`<=` kullanma), `sort` bozulur.",
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid sirala(vector<string>& v) {\n    sort(v.begin(), v.end(), [](const string& a, const string& b) {\n        if (a.size() != b.size()) return a.size() < b.size();\n        return a < b;\n    });\n}\n"
+    },
+    {
+     "id": "lambda-ejderha",
+     "type": "program",
+     "title": "Canavarları hangi sırayla yenmeli?",
+     "difficulty": "Zor",
+     "subtopic": "Codeforces tarzı",
+     "body": "Gücün `s`. Her canavarın gücü `x`, ödülü `y`. Gücün canavarınkinden **kesin büyükse** onu yener ve gücüne y eklersin, değilse kaybedersin. Sırayı sen seçiyorsun. Hepsini yenebiliyorsan `YES`, yenemiyorsan `NO` yaz.",
+     "input": "İlk satırda `s` ve `n`. Sonraki `n` satırda `x` ve `y`.",
+     "output": "`YES` ya da `NO`.",
+     "constraints": [
+      "1 ≤ s ≤ 10000",
+      "1 ≤ n ≤ 1000",
+      "1 ≤ x ≤ 10000",
+      "0 ≤ y ≤ 10000"
+     ],
+     "examples": [
+      {
+       "in": "2 2\n1 99\n100 0",
+       "out": "YES"
+      },
+      {
+       "in": "10 1\n100 100",
+       "out": "NO"
+      }
+     ],
+     "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int s, n;\n    cin >> s >> n;\n    vector<pair<int, int>> v(n);\n    for (auto& [x, y] : v) cin >> x >> y;\n\n    // Kodunu buraya yaz\n    \n    return 0;\n}\n",
+     "cursor": {
+      "line": 11,
+      "column": 5
+     },
+     "tests": [
+      {
+       "in": "2 2\n1 99\n100 0",
+       "out": "YES"
+      },
+      {
+       "in": "10 1\n100 100",
+       "out": "NO"
+      },
+      {
+       "in": "5 1\n5 10",
+       "out": "NO",
+       "hidden": true,
+       "note": "Eşit güç yetiyor mu?"
+      },
+      {
+       "in": "2 2\n100 0\n1 99",
+       "out": "YES",
+       "hidden": true,
+       "note": "Canavarlar kolaydan zora verilmek zorunda değil."
+      },
+      {
+       "in": "1 1\n1 1",
+       "out": "NO",
+       "hidden": true
+      }
+     ],
+     "hints": [
+      "Önce kolayı yenmek ne kazandırır? Zoru önce denemenin faydası olabilir mi?",
+      "`vector<pair<int, int>>` sıralanınca önce ilk değere, eşitse ikinciye bakar."
+     ],
+     "why": "En zayıftan başlamak hiçbir zaman zarar vermez: yenebileceğin bir canavarı ertelemek sana güç kazandırmaz. `pair` sıralaması x’e göre dizdiği için ayrıca lambda yazmak bile gerekmez.",
+     "targets": [
+      {
+       "site": "Codeforces",
+       "name": "230A Dragons",
+       "level": "1000",
+       "url": "https://codeforces.com/problemset/problem/230/A"
+      }
+     ],
+     "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int s, n;\n    cin >> s >> n;\n    vector<pair<int, int>> v(n);\n    for (auto& [x, y] : v) cin >> x >> y;\n    sort(v.begin(), v.end());\n    bool olur = true;\n    for (auto [x, y] : v) {\n        if (s <= x) {\n            olur = false;\n            break;\n        }\n        s += y;\n    }\n    cout << (olur ? \"YES\" : \"NO\");\n\n    return 0;\n}\n"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,302 @@
+{
+ "courses": [
+  {
+   "id": "temeller",
+   "title": "C++ Temelleri"
+  },
+  {
+   "id": "modern",
+   "title": "Modern C++"
+  },
+  {
+   "id": "algoritma",
+   "title": "Algoritmalar"
+  },
+  {
+   "id": "yarisma-kursu",
+   "title": "Competitive Programming"
+  }
+ ],
+ "topics": [
+  {
+   "id": "cpp-giris",
+   "no": 1,
+   "tr": "C++’a Giriş",
+   "en": "Introduction to C++",
+   "course": "temeller"
+  },
+  {
+   "id": "degiskenler",
+   "no": 2,
+   "tr": "Değişkenler ve Veri Tipleri",
+   "en": "Variables and Data Types",
+   "course": "temeller"
+  },
+  {
+   "id": "girdi-cikti",
+   "no": 3,
+   "tr": "Girdi ve Çıktı",
+   "en": "Input and Output",
+   "course": "temeller"
+  },
+  {
+   "id": "operatorler",
+   "no": 4,
+   "tr": "Operatörler",
+   "en": "Operators",
+   "course": "temeller"
+  },
+  {
+   "id": "kosullar",
+   "no": 5,
+   "tr": "Koşullar",
+   "en": "Conditional Statements",
+   "course": "temeller"
+  },
+  {
+   "id": "donguler",
+   "no": 6,
+   "tr": "Döngüler",
+   "en": "Loops",
+   "course": "temeller"
+  },
+  {
+   "id": "fonksiyonlar",
+   "no": 7,
+   "tr": "Fonksiyonlar",
+   "en": "Functions",
+   "course": "temeller"
+  },
+  {
+   "id": "kapsam",
+   "no": 8,
+   "tr": "Kapsam ve Ömür",
+   "en": "Scope and Lifetime",
+   "course": "temeller"
+  },
+  {
+   "id": "diziler",
+   "no": 9,
+   "tr": "Diziler",
+   "en": "Arrays",
+   "course": "temeller"
+  },
+  {
+   "id": "metinler",
+   "no": 10,
+   "tr": "Metinler",
+   "en": "Strings",
+   "course": "temeller"
+  },
+  {
+   "id": "referanslar",
+   "no": 11,
+   "tr": "Referanslar",
+   "en": "References",
+   "course": "temeller"
+  },
+  {
+   "id": "isaretciler",
+   "no": 12,
+   "tr": "İşaretçiler",
+   "en": "Pointers",
+   "course": "temeller"
+  },
+  {
+   "id": "dinamik-bellek",
+   "no": 13,
+   "tr": "Dinamik Bellek",
+   "en": "Dynamic Memory",
+   "course": "temeller"
+  },
+  {
+   "id": "struct-enum",
+   "no": 14,
+   "tr": "Yapılar ve Numaralandırmalar",
+   "en": "Structs and Enums",
+   "course": "temeller"
+  },
+  {
+   "id": "nesne-yonelim",
+   "no": 15,
+   "tr": "Nesne Yönelimli Programlama",
+   "en": "Object-Oriented Programming",
+   "course": "modern"
+  },
+  {
+   "id": "siniflar",
+   "no": 16,
+   "tr": "Sınıflar ve Nesneler",
+   "en": "Classes and Objects",
+   "course": "modern"
+  },
+  {
+   "id": "kurucular",
+   "no": 17,
+   "tr": "Kurucu ve Yıkıcılar",
+   "en": "Constructors and Destructors",
+   "course": "modern"
+  },
+  {
+   "id": "kalitim",
+   "no": 18,
+   "tr": "Kalıtım",
+   "en": "Inheritance",
+   "course": "modern"
+  },
+  {
+   "id": "cok-bicimlilik",
+   "no": 19,
+   "tr": "Çok Biçimlilik",
+   "en": "Polymorphism",
+   "course": "modern"
+  },
+  {
+   "id": "sablonlar",
+   "no": 20,
+   "tr": "Şablonlar",
+   "en": "Templates",
+   "course": "modern"
+  },
+  {
+   "id": "istisnalar",
+   "no": 21,
+   "tr": "İstisna Yönetimi",
+   "en": "Exception Handling",
+   "course": "modern"
+  },
+  {
+   "id": "dosyalar",
+   "no": 22,
+   "tr": "Dosya İşlemleri",
+   "en": "File Handling",
+   "course": "modern"
+  },
+  {
+   "id": "stl-kaplar",
+   "no": 23,
+   "tr": "STL Kapları",
+   "en": "STL Containers",
+   "course": "modern"
+  },
+  {
+   "id": "stl-algoritmalar",
+   "no": 24,
+   "tr": "STL Algoritmaları",
+   "en": "STL Algorithms",
+   "course": "modern"
+  },
+  {
+   "id": "yineleyiciler",
+   "no": 25,
+   "tr": "Yineleyiciler",
+   "en": "Iterators",
+   "course": "modern"
+  },
+  {
+   "id": "lambda",
+   "no": 26,
+   "tr": "Lambda İfadeleri",
+   "en": "Lambda Expressions",
+   "course": "modern"
+  },
+  {
+   "id": "akilli-isaretciler",
+   "no": 27,
+   "tr": "Akıllı İşaretçiler",
+   "en": "Smart Pointers",
+   "course": "modern"
+  },
+  {
+   "id": "tasima",
+   "no": 28,
+   "tr": "Taşıma Semantiği",
+   "en": "Move Semantics",
+   "course": "modern"
+  },
+  {
+   "id": "modern-cpp",
+   "no": 29,
+   "tr": "Modern C++17/20/23",
+   "en": "Modern C++17/20/23",
+   "course": "modern"
+  },
+  {
+   "id": "karmasiklik",
+   "no": 30,
+   "tr": "Zaman ve Bellek Karmaşıklığı",
+   "en": "Time and Space Complexity",
+   "course": "algoritma"
+  },
+  {
+   "id": "ozyineleme",
+   "no": 31,
+   "tr": "Özyineleme",
+   "en": "Recursion",
+   "course": "algoritma"
+  },
+  {
+   "id": "siralama",
+   "no": 32,
+   "tr": "Sıralama Algoritmaları",
+   "en": "Sorting Algorithms",
+   "course": "algoritma"
+  },
+  {
+   "id": "ikili-arama",
+   "no": 33,
+   "tr": "İkili Arama",
+   "en": "Binary Search",
+   "course": "algoritma"
+  },
+  {
+   "id": "iki-isaretci",
+   "no": 34,
+   "tr": "İki İşaretçi Tekniği",
+   "en": "Two Pointers",
+   "course": "algoritma"
+  },
+  {
+   "id": "onek-toplam",
+   "no": 35,
+   "tr": "Önek Toplamı",
+   "en": "Prefix Sum",
+   "course": "algoritma"
+  },
+  {
+   "id": "acgozlu",
+   "no": 36,
+   "tr": "Açgözlü Algoritmalar",
+   "en": "Greedy Algorithms",
+   "course": "algoritma"
+  },
+  {
+   "id": "dinamik-programlama",
+   "no": 37,
+   "tr": "Dinamik Programlama",
+   "en": "Dynamic Programming",
+   "course": "algoritma"
+  },
+  {
+   "id": "cizge",
+   "no": 38,
+   "tr": "Çizge Algoritmaları",
+   "en": "Graph Algorithms",
+   "course": "algoritma"
+  },
+  {
+   "id": "agaclar",
+   "no": 39,
+   "tr": "Ağaçlar",
+   "en": "Trees",
+   "course": "algoritma"
+  },
+  {
+   "id": "yarisma",
+   "no": 40,
+   "tr": "Yarışma Programlama",
+   "en": "Competitive Programming",
+   "course": "yarisma-kursu"
+  }
+ ]
+}

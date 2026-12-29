@@ -1,0 +1,134 @@
+{
+ "degisken-saniye": [
+  "#include <iostream>\n\nint main() {\n    int y;\n    std::cin >> y;\n    std::cout << y * 365 * 24 * 60 * 60;\n\n    return 0;\n}\n"
+ ],
+ "girdi-tum-satir": [
+  "#include <iostream>\n#include <string>\n\nint main() {\n    std::string s;\n    std::cin >> s;\n    std::cout << \"[\" << s << \"]\";\n\n    return 0;\n}\n"
+ ],
+ "op-tavan-bolme": [
+  "#include <iostream>\n\nint main() {\n    int n, k;\n    std::cin >> n >> k;\n    std::cout << n / k + 1;\n\n    return 0;\n}\n"
+ ],
+ "kosul-ilk": [
+  "#include <iostream>\n\nint main() {\n    int puan;\n    std::cin >> puan;\n    if (puan > 50) std::cout << \"gecti\";\n    else std::cout << \"kaldi\";\n\n    return 0;\n}\n"
+ ],
+ "kosul-ucgen": [
+  "#include <iostream>\n\nint main() {\n    int a, b, c;\n    std::cin >> a >> b >> c;\n    if (a + b > c) std::cout << \"evet\";\n    else std::cout << \"hayir\";\n\n    return 0;\n}\n"
+ ],
+ "kosul-karpuz": [
+  "#include <iostream>\n\nint main() {\n    int w;\n    std::cin >> w;\n    if (w % 2 == 0) std::cout << \"YES\";\n    else std::cout << \"NO\";\n\n    return 0;\n}\n"
+ ],
+ "dongu-say": [
+  "#include <iostream>\n\nint main() {\n    int n;\n    std::cin >> n;\n    for (int i = 1; i < n; ++i) std::cout << i << \" \";\n\n    return 0;\n}\n"
+ ],
+ "dongu-en-buyuk": [
+  "#include <iostream>\n\nint main() {\n    int n;\n    std::cin >> n;\n    int m = 0;\n    for (int i = 0; i < n; ++i) { int x; std::cin >> x; if (x > m) m = x; }\n    std::cout << m;\n\n    return 0;\n}\n"
+ ],
+ "dongu-sayac": [
+  "#include <iostream>\n\nint main() {\n    int n, h, s = 0;\n    std::cin >> n >> h;\n    for (int i = 0; i < n; ++i) { int x; std::cin >> x; if (x >= h) ++s; }\n    std::cout << s;\n\n    return 0;\n}\n"
+ ],
+ "dongu-while-katla": [
+  "#include <iostream>\n\nint main() {\n    int a, b;\n    std::cin >> a >> b;\n    int g = 0;\n    while (a < b) { a *= 3; b *= 2; ++g; }\n    std::cout << g;\n\n    return 0;\n}\n"
+ ],
+ "dongu-ters-sayi": [
+  "#include <iostream>\n\nint main() {\n    int n, t = 0;\n    std::cin >> n;\n    while (n > 0) { t = t * 10 + n % 10; n /= 10; }\n    std::cout << t;\n\n    return 0;\n}\n"
+ ],
+ "dongu-fibonacci": [
+  "#include <iostream>\n\nint main() {\n    int n;\n    std::cin >> n;\n    int a = 0, b = 1;\n    for (int i = 0; i < n; ++i) { int y = a + b; a = b; b = y; }\n    std::cout << a;\n\n    return 0;\n}\n"
+ ],
+ "dongu-test-sayisi": [
+  "#include <iostream>\n\nint main() {\n    int t, sayac = 0;\n    std::cin >> t;\n    while (t--) {\n        int n;\n        std::cin >> n;\n        while (n > 0) { if (n % 10 != 0) ++sayac; n /= 10; }\n        std::cout << sayac << \"\\n\";\n    }\n\n    return 0;\n}\n"
+ ],
+ "dizi-ara": [
+  "#include <iostream>\n#include <vector>\n\nint main() {\n    int n, x;\n    std::cin >> n >> x;\n    int yer = -1;\n    for (int i = 0; i < n; ++i) { int a; std::cin >> a; if (a == x) yer = i; }\n    std::cout << yer;\n\n    return 0;\n}\n"
+ ],
+ "dizi-ortalama-alti": [
+  "#include <iostream>\n#include <vector>\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::vector<int> v(n);\n    int t = 0;\n    for (int i = 0; i < n; ++i) { std::cin >> v[i]; t += v[i]; }\n    int s = 0;\n    for (int x : v) if (x < t / n) ++s;\n    std::cout << s;\n\n    return 0;\n}\n"
+ ],
+ "dizi-sinav-gecenler": [
+  "#include <iostream>\n#include <vector>\n\nint main() {\n    int n, k;\n    std::cin >> n >> k;\n    std::vector<int> v(n);\n    for (int& x : v) std::cin >> x;\n    int s = 0;\n    for (int x : v) if (x >= v[k - 1]) ++s;\n    std::cout << s;\n\n    return 0;\n}\n"
+ ],
+ "dizi-ikinci-buyuk": [
+  "#include <iostream>\n#include <vector>\n\nint main() {\n    int n;\n    std::cin >> n;\n    int a = -1, b = -1;\n    for (int i = 0; i < n; ++i) { int x; std::cin >> x; if (x > a) { b = a; a = x; } else if (x > b) b = x; }\n    std::cout << b;\n\n    return 0;\n}\n"
+ ],
+ "dizi-sayma": [
+  "#include <iostream>\n#include <vector>\n\nint main() {\n    int n, m;\n    std::cin >> n >> m;\n    std::vector<int> s(m + 1, 0);\n    for (int i = 0; i < n; ++i) { int o; std::cin >> o; ++s[o]; }\n    int k = 1;\n    for (int a = 2; a <= m; ++a) if (s[a] >= s[k]) k = a;\n    std::cout << k;\n\n    return 0;\n}\n"
+ ],
+ "metin-buyut": [
+  "#include <cctype>\n#include <iostream>\n#include <string>\n\nint main() {\n    std::string s;\n    std::cin >> s;\n    s[0] = s[0] - 'a' + 'A';\n    std::cout << s;\n\n    return 0;\n}\n"
+ ],
+ "metin-kisalt": [
+  "#include <iostream>\n#include <string>\n\nint main() {\n    int n;\n    std::cin >> n;\n    while (n--) { std::string s; std::cin >> s; if (s.size() >= 10) std::cout << s[0] << s.size() - 2 << s.back() << \"\\n\"; else std::cout << s << \"\\n\"; }\n\n    return 0;\n}\n"
+ ],
+ "metin-sesli-sil": [
+  "#include <cctype>\n#include <iostream>\n#include <string>\n\nint main() {\n    std::string s;\n    std::cin >> s;\n    std::string v = \"aoeui\";\n    for (char c : s) { char k = std::tolower(c); if (v.find(k) == std::string::npos) std::cout << \".\" << k; }\n\n    return 0;\n}\n"
+ ],
+ "metin-karsilastir": [
+  "#include <cctype>\n#include <iostream>\n#include <string>\n\nint main() {\n    std::string a, b;\n    std::cin >> a >> b;\n    std::cout << (a < b ? -1 : a > b ? 1 : 0);\n\n    return 0;\n}\n"
+ ],
+ "alg-esitle": [
+  "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int t;\n    cin >> t;\n    while (t--) {\n        int n;\n        cin >> n;\n        vector<int> v(n);\n        for (int& x : v) cin >> x;\n        bool o = true;\n        for (int i = 1; i < n; ++i) if (abs(v[i] - v[i - 1]) > 1) o = false;\n        cout << (o ? \"YES\" : \"NO\") << \"\\n\";\n    }\n\n    return 0;\n}\n"
+ ],
+ "alg-ikizler": [
+  "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v(n);\n    for (int& x : v) cin >> x;\n    sort(v.rbegin(), v.rend());\n    int t = accumulate(v.begin(), v.end(), 0), b = 0, a = 0;\n    for (int x : v) { b += x; ++a; if (b >= t - b) break; }\n    cout << a;\n\n    return 0;\n}\n"
+ ],
+ "lambda-ejderha": [
+  "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int s, n;\n    cin >> s >> n;\n    bool o = true;\n    while (n--) { int x, y; cin >> x >> y; if (s <= x) o = false; s += y; }\n    cout << (o ? \"YES\" : \"NO\");\n\n    return 0;\n}\n"
+ ],
+ "sir-yakin-paket": [
+  "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    vector<int> v(m);\n    for (int& x : v) cin >> x;\n    sort(v.begin(), v.end());\n    cout << v[n - 1] - v[0];\n\n    return 0;\n}\n"
+ ],
+ "sir-aralik-birlestir": [
+  "#include <bits/stdc++.h>\nusing namespace std;\nvector<pair<int, int>> birlestir(vector<pair<int, int>> v) {\n    sort(v.begin(), v.end());\n    vector<pair<int, int>> c;\n    for (auto [a, b] : v) { if (!c.empty() && a <= c.back().second) c.back().second = b; else c.push_back({a, b}); }\n    return c;\n}\n"
+ ],
+ "ikili-klasik": [
+  "#include <vector>\nint ara(const std::vector<int>& v, int x) {\n    for (int i = 0; i < (int)v.size(); ++i) if (v[i] == x) return i;\n    return -1;\n}\n"
+ ],
+ "ikili-icecek": [
+  "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v(n);\n    for (int& x : v) cin >> x;\n    int q;\n    cin >> q;\n    while (q--) { int p; cin >> p; int s = 0; for (int i = 0; i < n; ++i) { if (v[i] > p) continue; ++s; if (s % 1000003 == 1000002) cout << \"\"; } cout << s << \"\\n\"; }\n\n    return 0;\n}\n"
+ ],
+ "iki-tekrar-sil": [
+  "#include <vector>\nint temizle(std::vector<int>& v) {\n    int k = 0;\n    for (size_t i = 0; i < v.size(); ++i) if (i == 0 || v[i] != v[i - 1]) ++k;\n    return k;\n}\n"
+ ],
+ "iki-pencere-sabit": [
+  "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    vector<int> v(n);\n    for (int& x : v) cin >> x;\n    int t = 0, e = 0;\n    for (int i = 0; i < n; ++i) { t += v[i]; if (i >= k) t -= v[i - k]; if (i >= k - 1) e = max(e, t); }\n    cout << e;\n\n    return 0;\n}\n"
+ ],
+ "onek-sorgu": [
+  "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, q;\n    cin >> n >> q;\n    vector<int> p(n + 1, 0);\n    for (int i = 1; i <= n; ++i) { int x; cin >> x; p[i] = p[i - 1] + x; }\n    while (q--) { int l, r; cin >> l >> r; cout << p[r] - p[l - 1] << \"\\n\"; }\n\n    return 0;\n}\n"
+ ],
+ "onek-kadane": [
+  "#include <vector>\n#include <algorithm>\nint enBuyuk(const std::vector<int>& v) { int b = 0, c = 0; for (int x : v) { b = std::max(0, b + x); c = std::max(c, b); } return c; }\n"
+ ],
+ "acg-taksi": [
+  "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, t = 0;\n    cin >> n;\n    for (int i = 0; i < n; ++i) { int x; cin >> x; t += x; }\n    cout << (t + 3) / 4;\n\n    return 0;\n}\n"
+ ],
+ "acg-hisse": [
+  "#include <vector>\n#include <algorithm>\nint enCokKar(const std::vector<int>& f) { return *std::max_element(f.begin(), f.end()) - *std::min_element(f.begin(), f.end()); }\n"
+ ],
+ "acg-etkinlik": [
+  "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<pair<int, int>> v(n);\n    for (auto& [a, b] : v) cin >> a >> b;\n    sort(v.begin(), v.end());\n    int s = 0, bos = 0;\n    for (auto [a, b] : v) if (a >= bos) { ++s; bos = b; }\n    cout << s;\n\n    return 0;\n}\n"
+ ],
+ "dp-merdiven": [
+  "long long yol(int n) { return n < 2 ? 1 : yol(n - 1) + yol(n - 2); }\n"
+ ],
+ "dp-hirsiz": [
+  "#include <vector>\n#include <algorithm>\nint enCok(const std::vector<int>& v) { int a[2] = {0, 0}; for (size_t i = 0; i < v.size(); ++i) a[i % 2] += v[i]; return std::max(a[0], a[1]); }\n"
+ ],
+ "dp-para": [
+  "#include <bits/stdc++.h>\nusing namespace std;\nint enAz(const vector<int>& para, int hedef) { vector<int> p = para; sort(p.rbegin(), p.rend()); int c = 0; for (int x : p) { c += hedef / x; hedef %= x; } return hedef ? -1 : c; }\n"
+ ],
+ "dp-artan": [
+  "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v(n);\n    for (int& x : v) cin >> x;\n    vector<int> e(n, 1);\n    for (int i = 0; i < n; ++i) for (int j = 0; j < i; ++j) if (v[j] < v[i]) e[i] = max(e[i], e[j] + 1);\n    cout << e[n - 1];\n\n    return 0;\n}\n"
+ ],
+ "dp-canta": [
+  "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, w;\n    cin >> n >> w;\n    vector<int> e(w + 1, 0);\n    for (int i = 0; i < n; ++i) { int a, d; cin >> a >> d; for (int k = a; k <= w; ++k) e[k] = max(e[k], e[k - a] + d); }\n    cout << e[w];\n\n    return 0;\n}\n"
+ ],
+ "yar-bolunebilir": [
+  "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int t;\n    cin >> t;\n    while (t--) { long long a, b; cin >> a >> b; cout << b - a % b << \"\\n\"; }\n\n    return 0;\n}\n"
+ ],
+ "yar-kuyruk": [
+  "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, t;\n    string s;\n    cin >> n >> t >> s;\n    while (t--) for (int i = 0; i + 1 < n; ++i) if (s[i] == 'B' && s[i + 1] == 'G') swap(s[i], s[i + 1]);\n    cout << s;\n\n    return 0;\n}\n"
+ ],
+ "yar-kth-bolunmeyen": [
+  "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int t;\n    cin >> t;\n    while (t--) { long long n, k; cin >> n >> k; cout << k + k / (n - 1) << \"\\n\"; }\n\n    return 0;\n}\n"
+ ]
+}

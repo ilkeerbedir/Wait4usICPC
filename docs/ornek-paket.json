@@ -1,0 +1,310 @@
+{
+  "id": "ornek-paket",
+  "title": "Örnek Paket",
+  "topics": [
+    {
+      "id": "yarisma",
+      "questions": [
+        {
+          "id": "ornek-mcq",
+          "type": "mcq",
+          "title": "Örnek: çoktan seçmeli",
+          "difficulty": "Kolay",
+          "body": "`answer`, doğru seçeneğin 0’dan başlayan sırasıdır.",
+          "code": "#include <iostream>\n\nint main() {\n    std::cout << 1 + 2;\n\n    return 0;\n}\n",
+          "options": [
+            "`12`",
+            "`3`"
+          ],
+          "answer": 1,
+          "hints": [
+            "Tırnak yok."
+          ],
+          "why": "Tırnaksız ifade hesaplanır."
+        },
+        {
+          "id": "ornek-truefalse",
+          "type": "truefalse",
+          "title": "Örnek: doğru yanlış",
+          "difficulty": "Kolay",
+          "body": "`int x = 7 / 2;` satırından sonra x’in değeri 3 olur.",
+          "code": "int x = 7 / 2;\n",
+          "answer": 0,
+          "hints": [
+            "İki `int` bölünürse küsurat kalır mı?"
+          ],
+          "why": "Doğru. İki tam sayının bölümü de tam sayıdır, küsurat atılır. `answer` 0 ise Doğru, 1 ise Yanlış."
+        },
+        {
+          "id": "ornek-output",
+          "type": "output",
+          "title": "Örnek: çıktı tahmini",
+          "difficulty": "Kolay",
+          "body": "`answer`, beklenen çıktının kendisidir.",
+          "code": "#include <iostream>\n\nint main() {\n    std::cout << \"a\" << 1;\n\n    return 0;\n}\n",
+          "answer": "a1",
+          "hints": [
+            "Araya boşluk giriyor mu?"
+          ],
+          "why": "`<<` araya boşluk koymaz."
+        },
+        {
+          "id": "ornek-read",
+          "type": "read",
+          "title": "Örnek: kod okuma",
+          "difficulty": "Orta",
+          "body": "Bu fonksiyon ne hesaplar? `options` varsa seçmeli, yoksa metin cevaplı olur.",
+          "code": "int f(int a, int b) {\n    return a > b ? a : b;\n}\n",
+          "options": [
+            "Toplamı",
+            "Büyük olanı",
+            "Farkı"
+          ],
+          "answer": 1,
+          "hints": [
+            "a > b doğruysa ne dönüyor?"
+          ],
+          "why": "Koşul operatörü (ternary) büyük olanı seçer."
+        },
+        {
+          "id": "ornek-fill",
+          "type": "fill",
+          "title": "Örnek: eksik kodu tamamla",
+          "difficulty": "Kolay",
+          "body": "`/* ? */` yazan yeri doldur: program girilen sayının karesini yazdırsın.",
+          "code": "#include <iostream>\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::cout << /* ? */;\n\n    return 0;\n}\n",
+          "cursor": {
+            "line": 6,
+            "column": 18
+          },
+          "tests": [
+            {
+              "in": "5",
+              "out": "25"
+            },
+            {
+              "in": "-3",
+              "out": "9",
+              "hidden": true,
+              "note": "Negatif bir sayı dene."
+            }
+          ],
+          "hints": [
+            "Sayıyı kendisiyle çarp."
+          ],
+          "why": "C++’ta ^ üs alma değildir, `n * n` yazılır.",
+          "solution": "#include <iostream>\n\nint main() {\n    int n;\n    std::cin >> n;\n    std::cout << n * n;\n\n    return 0;\n}\n"
+        },
+        {
+          "id": "ornek-fix",
+          "type": "fix",
+          "title": "Örnek: hatalı kodu düzelt",
+          "difficulty": "Kolay",
+          "body": "1’den n’e kadar toplaması gerekiyor ama sonuç yanlış. Hatayı bul ve düzelt.",
+          "code": "#include <iostream>\n\nint main() {\n    int n, t = 0;\n    std::cin >> n;\n    for (int i = 1; i < n; ++i) {\n        t += i;\n    }\n    std::cout << t;\n\n    return 0;\n}\n",
+          "tests": [
+            {
+              "in": "4",
+              "out": "10",
+              "note": "Son sayı toplama giriyor mu?"
+            },
+            {
+              "in": "1",
+              "out": "1",
+              "hidden": true
+            }
+          ],
+          "hints": [
+            "Döngü n’e ulaşıyor mu?"
+          ],
+          "why": "Bir eksik ya da bir fazla tur hatasına off-by-one denir.",
+          "solution": "#include <iostream>\n\nint main() {\n    int n, t = 0;\n    std::cin >> n;\n    for (int i = 1; i <= n; ++i) {\n        t += i;\n    }\n    std::cout << t;\n\n    return 0;\n}\n"
+        },
+        {
+          "id": "ornek-program",
+          "type": "program",
+          "title": "Örnek: program yaz",
+          "difficulty": "Kolay",
+          "body": "İki sayının toplamını yazdır.",
+          "examples": [
+            {
+              "in": "2 3",
+              "out": "5"
+            }
+          ],
+          "code": "#include <iostream>\n\nint main() {\n    \n\n    return 0;\n}\n",
+          "cursor": {
+            "line": 4,
+            "column": 5
+          },
+          "tests": [
+            {
+              "in": "2 3",
+              "out": "5"
+            },
+            {
+              "in": "-4 4",
+              "out": "0",
+              "hidden": true
+            }
+          ],
+          "hints": [
+            "Önce oku, sonra yazdır."
+          ],
+          "why": "Oku, hesapla, yazdır.",
+          "solution": "#include <iostream>\n\nint main() {\n    int a, b;\n    std::cin >> a >> b;\n    std::cout << a + b;\n\n    return 0;\n}\n"
+        },
+        {
+          "id": "ornek-function",
+          "type": "function",
+          "title": "Örnek: fonksiyon yaz",
+          "difficulty": "Kolay",
+          "body": "`kare` fonksiyonunu tamamla. `main` yazma, `harness` alanındaki kod senin fonksiyonunu çağırır.",
+          "examples": [
+            {
+              "in": "6",
+              "out": "36"
+            }
+          ],
+          "code": "int kare(int x) {\n    \n}\n",
+          "cursor": {
+            "line": 2,
+            "column": 5
+          },
+          "tests": [
+            {
+              "in": "6",
+              "out": "36"
+            },
+            {
+              "in": "-2",
+              "out": "4",
+              "hidden": true
+            }
+          ],
+          "harness": "#include <iostream>\nint main() { int n; std::cin >> n; std::cout << kare(n); }\n",
+          "hints": [
+            "Sonucu `return` ile geri ver."
+          ],
+          "why": "Fonksiyon yazdırmaz, döndürür.",
+          "solution": "int kare(int x) {\n    return x * x;\n}\n"
+        },
+        {
+          "id": "ornek-algorithm",
+          "type": "algorithm",
+          "title": "Örnek: algoritma",
+          "difficulty": "Orta",
+          "body": "1’den n’e kadar toplamı yazdır. n çok büyük olabilir. Bu tür -O2 ile derlenir.",
+          "constraints": [
+            "1 ≤ n ≤ 1000000000"
+          ],
+          "code": "#include <iostream>\n\nint main() {\n    long long n;\n    std::cin >> n;\n    \n\n    return 0;\n}\n",
+          "tests": [
+            {
+              "in": "10",
+              "out": "55"
+            },
+            {
+              "in": "1000000000",
+              "out": "500000000500000000",
+              "hidden": true,
+              "note": "Büyük n için sonuç `int` türüne sığmaz."
+            }
+          ],
+          "limits": {
+            "timeMs": 1000,
+            "memoryMb": 64
+          },
+          "hints": [
+            "Döngüsüz bir formül var mı?"
+          ],
+          "why": "n(n+1)/2 tek adımda hesaplar.",
+          "solution": "#include <iostream>\n\nint main() {\n    long long n;\n    std::cin >> n;\n    std::cout << n * (n + 1) / 2;\n\n    return 0;\n}\n"
+        },
+        {
+          "id": "ornek-optimize",
+          "type": "optimize",
+          "title": "Örnek: kod optimizasyonu",
+          "difficulty": "Orta",
+          "body": "Kod doğru ama yavaş. Aynı sonucu süre sınırına sığdır.",
+          "code": "#include <iostream>\n\nint main() {\n    long long n, k = 0;\n    std::cin >> n;\n    for (long long i = 1; i <= n; ++i)\n        for (long long j = 1; j <= n; ++j)\n            if (i == j) k += i ^ j ^ i;\n    std::cout << k;\n\n    return 0;\n}\n",
+          "tests": [
+            {
+              "in": "10",
+              "out": "55"
+            },
+            {
+              "in": "1000000",
+              "out": "500000500000",
+              "hidden": true,
+              "note": "İç içe döngü burada 10^12 adım atıyor."
+            }
+          ],
+          "limits": {
+            "timeMs": 500
+          },
+          "hints": [
+            "İç döngüde kaç tur gerçekten iş yapıyor?"
+          ],
+          "why": "İç döngü her i için yalnızca bir kez iş yapıyordu. O(n²) yerine O(n) yeter.",
+          "solution": "#include <iostream>\n\nint main() {\n    long long n, k = 0;\n    std::cin >> n;\n    for (long long i = 1; i <= n; ++i) k += i;\n    std::cout << k;\n\n    return 0;\n}\n"
+        },
+        {
+          "id": "ornek-timed",
+          "type": "timed",
+          "title": "Örnek: süreli yarışma",
+          "difficulty": "Orta",
+          "body": "`minutes` süreyi belirler. Süre, sen başlatınca işler.",
+          "examples": [
+            {
+              "in": "3 9",
+              "out": "9"
+            }
+          ],
+          "code": "#include <iostream>\n\nint main() {\n    \n\n    return 0;\n}\n",
+          "cursor": {
+            "line": 4,
+            "column": 5
+          },
+          "tests": [
+            {
+              "in": "3 9",
+              "out": "9"
+            },
+            {
+              "in": "5 5",
+              "out": "5",
+              "hidden": true
+            }
+          ],
+          "minutes": 5,
+          "hints": [
+            "İki sayıyı karşılaştır."
+          ],
+          "why": "Süre baskısında önce en basit doğru çözümü yaz.",
+          "solution": "#include <iostream>\n\nint main() {\n    int a, b;\n    std::cin >> a >> b;\n    std::cout << (a > b ? a : b);\n\n    return 0;\n}\n"
+        },
+        {
+          "id": "ornek-complexity",
+          "type": "complexity",
+          "title": "Örnek: karmaşıklık",
+          "difficulty": "Orta",
+          "subtopic": "Zaman karmaşıklığı",
+          "body": "Bu döngünün zaman karmaşıklığı (time complexity) nedir?",
+          "code": "for (int i = 1; i <= n; i *= 2) {\n    ++sayac;\n}\n",
+          "options": [
+            "`O(1)`",
+            "`O(log n)`",
+            "`O(n)`",
+            "`O(n²)`"
+          ],
+          "answer": 1,
+          "hints": [
+            "n iki katına çıkarsa döngü kaç tur daha döner?"
+          ],
+          "why": "i her turda ikiye katlanır, bu yüzden yaklaşık log₂ n tur döner."
+        }
+      ]
+    }
+  ]
+}

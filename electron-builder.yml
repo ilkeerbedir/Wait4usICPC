@@ -1,0 +1,26 @@
+appId: com.wait4usicpc.app
+productName: Wait4usICPC
+directories: { output: dist, buildResources: build }
+files: [out/**, package.json]
+extraResources:
+  - { from: packs, to: packs }
+  - { from: native, to: native }
+  - { from: build/icon.png, to: build/icon.png }
+  # GCC and clangd, made by "npm run toolchain"
+  - { from: toolchain, to: toolchain }
+electronLanguages: [tr, en-US]
+npmRebuild: false
+win:
+  icon: build/icon.ico
+  artifactName: Wait4usICPC-windows.${ext}
+  target: [{ target: nsis, arch: x64 }, { target: zip, arch: x64 }]
+nsis:
+  artifactName: Wait4usICPC-setup.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Wait4usICPC
+  language: '1055'
+# no update server
+publish: null
