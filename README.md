@@ -2,11 +2,9 @@
 
 **English** · [Türkçe](./README.tr.md) · [Deutsch](./README.de.md)
 
-An app I made for myself to learn C++ from zero.
+I built Wait4usICPC for learning C++ from the basics, preparing for Codeforces and LeetCode problems, and solving questions without switching between windows.
 
-What I really want is to solve problems on Codeforces and LeetCode, but I'm a complete beginner in C++ and can't even solve the easy ones there yet. I needed a place that starts with the simplest things, gets harder step by step and explains a little along the way. So I built one. The question is on the left, the editor and the terminal are on the right, and I don't have to switch between windows while solving.
-
-The app itself is in Turkish.
+The question is on the left, the editor and the terminal are on the right. The questions start with the simplest things and get harder step by step, and there is a short lesson for each topic. The app itself is in Turkish.
 
 ![Question screen](docs/screenshot.png)
 

@@ -2,11 +2,9 @@
 
 [English](./README.md) · [Türkçe](./README.tr.md) · **Deutsch**
 
-Eine App, die ich für mich selbst gemacht habe, um C++ von null an zu lernen.
+Ich habe Wait4usICPC entwickelt, damit man C++ von den Grundlagen an lernen und sich auf Aufgaben von Codeforces und LeetCode vorbereiten kann. Beim Lösen muss man nicht zwischen Fenstern wechseln.
 
-Eigentlich will ich Aufgaben auf Codeforces und LeetCode lösen. In C++ bin ich aber noch ganz am Anfang und schaffe dort nicht einmal die leichten Aufgaben. Ich brauchte einen Ort, der mit den einfachsten Dingen beginnt und langsam schwieriger wird. Er sollte mir zwischendurch auch ein bisschen erklären. Deshalb habe ich selbst eine App entwickelt. Links steht die Aufgabe, rechts sind der Editor und das Terminal, und ich muss beim Lösen nicht zwischen Fenstern wechseln.
-
-Die App selbst ist auf Türkisch.
+Links steht die Aufgabe, rechts sind der Editor und das Terminal. Die Aufgaben beginnen mit den einfachsten Dingen und werden langsam schwieriger. Zu jedem Thema gibt es eine kurze Erklärung. Die App selbst ist auf Türkisch.
 
 ![Aufgabenansicht](docs/screenshot.png)
 

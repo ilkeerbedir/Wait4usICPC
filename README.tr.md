@@ -2,9 +2,9 @@
 
 [English](./README.md) · **Türkçe** · [Deutsch](./README.de.md)
 
-C++'ı sıfırdan öğrenmek için kendime yaptığım uygulama.
+Wait4usICPC'yi C++'ı en temelden öğrenmek, Codeforces ve LeetCode sorularına hazırlanmak ve pencereler arasında gidip gelmeden soru çözmek için geliştirdim.
 
-Esas amacım Codeforces ve LeetCode'da soru çözmek ama C++'ta sıfırım, oradaki basit soruları bile çözecek seviyede değilim. En temelden başlayıp yavaş yavaş zorlaşan, arada konuyu da kısaca anlatan bir yere ihtiyacım vardı. O yüzden kendi uygulamamı geliştirdim. Soru solda, editör ve terminal sağda duruyor, yani soru çözerken pencereler arasında gidip gelmiyorum.
+Soru solda, editör ve terminal sağda duruyor. Sorular en basitinden başlayıp yavaş yavaş zorlaşıyor, her konunun kısa bir anlatımı da var.
 
 ![Soru ekranı](docs/screenshot.png)
 
