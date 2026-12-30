@@ -1,4 +1,4 @@
-# <img src="build/icon.svg" width="32" align="center" alt=""> Wait4usICPC
+# <img src="build/icon.svg" width="32" align="absmiddle" alt=""> Wait4usICPC
 
 [English](./README.md) · **Türkçe** · [Deutsch](./README.de.md)
 
