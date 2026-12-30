@@ -121,6 +121,14 @@ test('accepted: progress, explanation and reference solution', async () => {
   await shot('accepted')
 })
 
+test('the lesson part of a question opens next to the code', async () => {
+  const fold = w.locator('.task .read')
+  await expect(fold).toContainText('Anlatım'); await fold.getByRole('button').first().click()
+  await expect(fold.locator('pre').first()).toBeVisible(); await expect(code()).toBeVisible(); await shot('question-lesson')
+  await fold.getByRole('button', { name: 'Konu anlatımlarında aç' }).click(); await expect(w.locator('.lesson nav .part[aria-current]')).toBeVisible()
+  await w.getByRole('button', { name: /^Soruya dön/ }).click(); await expect(w.locator('.task h1')).toContainText('Çift sayıların toplamı')
+})
+
 test('shortcuts', async () => {
   await w.getByRole('button', { name: 'Sıfırla' }).click(); await expect(code()).toContainText('Kodunu buraya yaz')
   await w.keyboard.press('Control+Z'); await expect(code()).not.toContainText('Kodunu buraya yaz')
@@ -235,6 +243,10 @@ test('extra practice stays apart from the path', async () => {
 test('lessons and statistics', async () => {
   await page('Konu anlatımları'); await w.locator('.lesson nav').getByRole('button', { name: 'Döngüler' }).click()
   await expect(w.locator('article')).toContainText('off-by-one'); await expect(w.locator('article pre span').first()).toBeVisible(); await shot('lesson')
+  await w.locator('.lesson nav').getByRole('button', { name: 'for ile saymak' }).click()
+  await expect(w.locator('article h1')).toHaveText('for ile saymak'); await expect(w.locator('article .io').first()).toContainText('1 4 9 16'); await shot('lesson-part')
+  await w.locator('article').getByRole('button', { name: 'Döngüyle okumak' }).or(w.locator('article .next button')).first().click(); await expect(w.locator('article h1')).toHaveText('while ve do while')
+  await w.locator('.lesson nav').getByRole('button', { name: 'Döngüler' }).click()
   await app.evaluate(({ shell }) => { shell.openExternal = (async (u: string) => { (globalThis as Record<string, unknown>).opened = u }) as never })
   await w.locator('article .targets').getByRole('button', { name: '231A Team' }).click()
   expect(await app.evaluate(() => (globalThis as Record<string, unknown>).opened)).toBe('https://codeforces.com/problemset/problem/231/A')

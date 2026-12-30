@@ -6,12 +6,14 @@ const inline = (s: string): ReactNode[] => s.split(/(`[^`]+`|\*\*[^*]+\*\*)/).ma
 /** Read-only code in the editor's colors. */
 export function Code({ children, lang = 'cpp' }: { children: string; lang?: string }) {
   const [html, setHtml] = useState('')
-  useEffect(() => { let on = true; if (lang === 'cpp') void import('./monaco').then(({ monaco }) => monaco.editor.colorize(children, 'cpp', { tabSize: 4 })).then(h => { if (on) setHtml(h) }); return () => { on = false } }, [children, lang])
+  useEffect(() => { let on = true; if (lang.startsWith('cpp')) void import('./monaco').then(({ monaco }) => monaco.editor.colorize(children, 'cpp', { tabSize: 4 })).then(h => { if (on) setHtml(h) }); return () => { on = false } }, [children, lang])
   // colorize escapes the code itself, its output only contains span and br elements
   return html ? <pre className="block" dangerouslySetInnerHTML={{ __html: html.replace(/<br\/>$/, '') }} /> : <pre className="block">{children}</pre>
 }
 
-/** A small Markdown subset: paragraphs, ## headings, - lists, ``` blocks, `code` and **bold**. */
+const BLOCKS: Record<string, string> = { cikti: 'Çıktı', girdi: 'Girdi' }
+
+/** A small Markdown subset: paragraphs, ## headings, - lists, ``` blocks, `code` and **bold**. Blocks named girdi and cikti belong to the code above them. */
 export function Text({ children }: { children: string }) {
   const parts = children.split(/^```(\w*)\n([\s\S]*?)^```$/m), out: ReactNode[] = []
   for (let i = 0; i < parts.length; i += 3) {
@@ -21,7 +23,10 @@ export function Text({ children }: { children: string }) {
       else if (l.every(x => x.startsWith('- '))) out.push(<ul key={key}>{l.map((x, j) => <li key={j}>{inline(x.slice(2))}</li>)}</ul>)
       else out.push(<p key={key}>{l.flatMap((x, j) => (j ? [<br key={'b' + j} />, ...inline(x)] : inline(x)))}</p>)
     })
-    if (parts[i + 2] !== undefined) out.push(<Code key={i} lang={parts[i + 1]}>{parts[i + 2].trimEnd()}</Code>)
+    if (parts[i + 2] !== undefined) {
+      const label = BLOCKS[parts[i + 1]]
+      out.push(label ? <div key={i} className="io"><small>{label}</small><pre>{parts[i + 2].trimEnd()}</pre></div> : <Code key={i} lang={parts[i + 1]}>{parts[i + 2].trimEnd()}</Code>)
+    }
   }
   return <>{out}</>
 }

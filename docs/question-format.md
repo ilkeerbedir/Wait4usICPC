@@ -52,3 +52,5 @@ Paketteki her çözümün geçtiğini ve `test/unit/wrong-solutions.json` içind
 ## Konu anlatımı eklemek
 
 Anlatımlar `packs/lessons` klasöründe, konu kimliğiyle adlandırılmış Markdown dosyalarıdır, örneğin `diziler.md`. Paragraf, `## başlık`, `- liste`, `` `kod` ``, `**kalın**` ve kod bloğu desteklenir. Dosya eklenince uygulamayı yeniden paketlemen gerekir.
+
+Alt konuların anlatımları `packs/lessons/parts` klasöründe, yine konu kimliğiyle adlandırılmış dosyalarda durur. Her bölüm `# başlık` satırıyla başlar, hemen altındaki `> alt konu | alt konu` satırı hangi `subtopic` değerlerini anlattığını söyler. Soru ekranındaki Anlatım bölümü sorunun `subtopic` değerine bakar. Kod bloğunun arkasına `girdi` ve `cikti` adlı bloklar eklenirse testler programı çalıştırıp çıktıyı karşılaştırır.

@@ -1,8 +1,8 @@
-import { Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react'
+import { Bookmark, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { isAnswerType, type PublicQuestion, type Target } from '@shared/types'
 import { clock, Code, Inline, Text } from '../lib/text'
-import { contestOf, currentList, neighbour, nextHint, open, question, solved as isSolved, startTimer, stateOf, step, toggleBookmark, track, useParts, useStore } from '../store'
+import { contestOf, currentList, neighbour, nextHint, open, openLesson, partOf, question, solved as isSolved, startTimer, stateOf, step, toggleBookmark, track, useParts, useStore } from '../store'
 
 export const levelClass = { Kolay: 'ok', Orta: 'warn', Zor: 'bad' } as const
 
@@ -43,6 +43,7 @@ function Task({ q }: { q: PublicQuestion }) {
         <><h2>Örnekler</h2><table className="ex"><thead><tr><th>Girdi</th><th>Çıktı</th></tr></thead><tbody>{q.examples.map((e, i) => <tr key={i}><td>{e.in || <span className="passive">yok</span>}</td><td>{e.out}</td></tr>)}</tbody></table></>
       )}
       {isAnswerType(q.type) && <Answer q={q} solved={solved} />}
+      {!contest && <Lesson q={q} />}
       {!contest && <Hints q={q} />}
       {solved && r && <><h2>Neden?</h2><div className="body"><Text>{r.why}</Text></div>{r.solution && <Solution>{r.solution}</Solution>}{q.targets && <><h2>Aynı fikir, gerçek soru</h2><Targets list={q.targets} /></>}</>}
       {done && <><h2>Ek alıştırma</h2><p className="body">Bu konunun ana soruları bitti. Pekiştirmek istersen {extra.length} ek alıştırma var, istemezsen sonraki konuya geç.</p><button type="button" className="link" onClick={() => void open(extra[0].id)}>Ek alıştırmalara geç</button></>}
@@ -70,6 +71,18 @@ function Answer({ q, solved }: { q: PublicQuestion; solved: boolean }) {
       {result === 'no' && <p className="verdict bad">Yanlış. Kodu satır satır, değişkenlerin değerini kâğıda yazarak izle. Takılırsan ipucunu aç.</p>}
       {(result === 'ok' || solved) && <p className="verdict ok">Doğru. Sağdaki kodu artık değiştirip çalıştırabilirsin.</p>}
     </>
+  )
+}
+
+/** The lesson part about the question's subtopic, so it can be read next to the code. */
+function Lesson({ q }: { q: PublicQuestion }) {
+  const [on, setOn] = useState(false), s = useParts('lessons'), n = partOf(s, q), part = s.lessons.find(l => l.id === q.topicId)?.parts[n - 1]
+  if (!part) return null
+  return (
+    <div className="fold read">
+      <button type="button" aria-expanded={on} onClick={() => setOn(!on)}><ChevronDown size={18} className={on ? 'flip' : ''} /><BookOpen size={20} strokeWidth={1.8} /><b>Anlatım</b><span className="passive">{part.title}</span></button>
+      {on && <div className="body"><Text>{part.body}</Text><button type="button" className="link" onClick={() => openLesson(q.topicId, n, true)}>Konu anlatımlarında aç</button></div>}
+    </div>
   )
 }
 

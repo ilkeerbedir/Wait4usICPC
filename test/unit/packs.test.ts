@@ -6,6 +6,7 @@ import { check } from '../../src/judge/check'
 import { Compiler } from '../../src/judge/compiler'
 import { run } from '../../src/judge/run'
 import { sameOutput } from '@shared/compare'
+import { parseParts } from '@shared/lessons'
 import { parsePack } from '@shared/schema'
 import { effectiveStd, isAnswerType, QUESTION_TYPES, type Question, type Topic } from '@shared/types'
 
@@ -60,10 +61,36 @@ describe.concurrent('questions against the real compiler', () => {
   })
 })
 
+const parts = readdirSync('packs/lessons/parts').map(f => ({ id: f.replace('.md', ''), parts: parseParts(readFileSync('packs/lessons/parts/' + f, 'utf8')) }))
+
+it('every subtopic belongs to exactly one lesson part', () => {
+  const wanted = new Map<string, Set<string>>()
+  for (const f of files) for (const t of JSON.parse(readFileSync('packs/' + f, 'utf8')).topics as Topic[]) wanted.set(t.id, new Set([...(wanted.get(t.id) ?? []), ...t.questions.map(x => x.subtopic ?? '')]))
+  expect(parts.map(p => p.id).sort()).toEqual([...wanted.keys()].sort())
+  for (const p of parts) expect(p.parts.flatMap(x => x.covers).sort(), p.id).toEqual([...wanted.get(p.id)!].sort())
+})
+
+describe.concurrent('programs in the lesson parts print what the text says', () => {
+  const head = '#include <bits/stdc++.h>\nusing namespace std;\n'
+  for (const l of parts) for (const p of l.parts) {
+    const blocks = [...p.body.matchAll(/^```(\w+)\n([\s\S]*?)^```$/gm)].map(m => ({ lang: m[1], text: m[2] }))
+    blocks.forEach((b, i) => { if (b.lang.startsWith('cpp')) it(`${l.id}, ${p.title} ${i + 1}`, async () => {
+      const input = blocks[i + 1]?.lang === 'girdi' ? blocks[i + 1].text : '', out = blocks[i + (input ? 2 : 1)]
+      const code = !b.text.includes('int main') ? `${head}int main() {\n${out?.lang === 'cikti' ? b.text + '\n' : '}\nnamespace part {\n' + b.text}}\n` : b.text.includes('#include') ? b.text : head + b.text
+      const r = await c.compile(code, { std: b.lang === 'cpp20' ? 'c++20' : 'c++17', warnings: false, fast: false })
+      expect(r.result.ok, r.result.raw).toBe(true)
+      if (out?.lang !== 'cikti') return
+      const { stdout } = await run(c, r, { stdin: input, wallMs: 10000, cpuMs: 5000, memoryMb: 256, maxOutput: 1e5 }).done
+      const lines = (t: string): string[] => t.trimEnd().split('\n').map(x => x.trimEnd())
+      expect(lines(stdout)).toEqual(lines(out.text))
+    }) })
+  }
+})
+
 describe.concurrent('code in the lessons compiles', () => {
   const head = '#include <bits/stdc++.h>\nusing namespace std;\n'
   const names = 'int puan = 1, n = 5, a = 1, b = 2, x = 3; vector<int> v{1, 2, 3}; string s = "kod"; (void)puan; (void)n; (void)a; (void)b; (void)x;'
-  for (const f of readdirSync('packs/lessons')) for (const [i, m] of [...readFileSync('packs/lessons/' + f, 'utf8').matchAll(/^```cpp\n([\s\S]*?)^```$/gm)].entries()) if (!/\{\s*$/.test(m[1])) it(`${f} ${i + 1}`, async () => {
+  for (const f of readdirSync('packs/lessons').filter(f => f.endsWith('.md'))) for (const [i, m] of [...readFileSync('packs/lessons/' + f, 'utf8').matchAll(/^```cpp\n([\s\S]*?)^```$/gm)].entries()) if (!/\{\s*$/.test(m[1])) it(`${f} ${i + 1}`, async () => {
     // a snippet is a whole program, a definition, or lines from the body of main
     const before = [...readFileSync('packs/lessons/' + f, 'utf8').matchAll(/^```cpp\n(struct [\s\S]*?)^```$/gm)].map(x => x[1]).filter(t => t !== m[1]).join('')
     const forms = m[1].includes('int main') ? [m[1]] : [`${head}${before}int main() {\n${names}\n{\n${m[1]}\n}\n}\n`, `${head}${before}${m[1]}\nint main() {}\n`]

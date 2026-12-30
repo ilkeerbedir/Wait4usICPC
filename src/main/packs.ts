@@ -1,5 +1,6 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { parseParts } from '@shared/lessons'
 import { parsePack, trustedPack } from '@shared/schema'
 import { isAnswerType, type Course, type CurriculumTopic, type Lesson, type Limits, type Pack, type PublicQuestion, type Question } from '@shared/types'
 
@@ -19,7 +20,8 @@ export class Packs {
     const c = JSON.parse(readFileSync(join(builtinDir, 'curriculum.json'), 'utf8')) as { courses: Course[]; topics: CurriculumTopic[] }
     this.courses = c.courses; this.curriculum = c.topics
     const dir = join(builtinDir, 'lessons')
-    this.lessons = this.curriculum.filter(t => existsSync(join(dir, t.id + '.md'))).map(t => ({ id: t.id, title: t.tr, body: readFileSync(join(dir, t.id + '.md'), 'utf8').replace(/\r/g, '') }))
+    const read = (f: string): string => existsSync(f) ? readFileSync(f, 'utf8').replace(/\r/g, '') : ''
+    this.lessons = this.curriculum.filter(t => existsSync(join(dir, t.id + '.md'))).map(t => ({ id: t.id, title: t.tr, body: read(join(dir, t.id + '.md')), parts: parseParts(read(join(dir, 'parts', t.id + '.md'))) }))
     mkdirSync(userDir, { recursive: true })
     this.load()
   }

@@ -72,7 +72,9 @@ export interface Topic { id: string; questions: Question[] }
 export interface Pack { id: string; title: string; topics: Topic[] }
 export interface CurriculumTopic { id: string; no: number; tr: string; en: string; course: string }
 export interface Course { id: string; title: string }
-export interface Lesson { id: string; title: string; body: string }
+/** One part of a lesson, `covers` are the subtopics whose questions it explains. */
+export interface LessonPart { title: string; covers: string[]; body: string }
+export interface Lesson { id: string; title: string; body: string; parts: LessonPart[] }
 
 /** What the interface gets: answers, solutions and hidden tests are removed. */
 export type PublicQuestion = Omit<Question, 'answer' | 'tests' | 'why' | 'solution' | 'harness' | 'hints'> & {

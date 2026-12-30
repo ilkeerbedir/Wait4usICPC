@@ -12,7 +12,7 @@ export type BottomTab = 'terminal' | 'input' | 'tests' | 'errors'
 export type View = 'work' | 'home' | 'curriculum' | 'lessons' | 'saved' | 'wrong' | 'notes' | 'stats' | 'contest' | 'settings'
 
 export interface State extends Boot {
-  view: View; qid: string; lesson: string; leftTab: 'task' | 'notes'; bottomTab: BottomTab; bottomMax: boolean
+  view: View; qid: string; lesson: string; lessonPart: number; fromQuestion: boolean; leftTab: 'task' | 'notes'; bottomTab: BottomTab; bottomMax: boolean
   compiler: CompilerInfo | null
   run: { id: number; phase: 'compile' | 'run' } | null
   checking: boolean
@@ -91,7 +91,7 @@ export async function start(): Promise<void> {
   const [b, compiler] = await Promise.all([api.boot(), api.compiler()])
   const qid = b.questions.some(q => q.id === b.settings.lastQuestion) ? b.settings.lastQuestion : b.questions[0].id
   set({
-    ...b, compiler, qid, view: 'home', lesson: b.lessons[0]?.id ?? '', leftTab: 'task', bottomTab: 'terminal', bottomMax: false, run: null, checking: false, epoch: 0,
+    ...b, compiler, qid, view: 'home', lesson: b.lessons[0]?.id ?? '', lessonPart: 0, fromQuestion: false, leftTab: 'task', bottomTab: 'terminal', bottomMax: false, run: null, checking: false, epoch: 0,
     results: {}, builds: {}, hints: {}, reveals: {}, answers: {}, answerResult: {}, deadline: {}, stdin: '', useStdin: false, notice: b.packErrors.length ? 'Yüklenemeyen soru paketi var: ' + b.packErrors[0] : ''
   })
   shell.host = { command, input: t => { const r = get().run; if (r) void api.input(r.id, t) }, eof: () => { const r = get().run; if (r) void api.eof(r.id) }, stop: stopRun }
@@ -128,8 +128,11 @@ export async function open(id: string): Promise<void> {
   set(s => ({ qid: id, view: 'work', leftTab: 'task', bottomTab: s.bottomTab === 'input' ? 'input' : 'terminal', settings: { ...s.settings, lastQuestion: id } }))
   void api.setSettings({ lastQuestion: id }); void loadExtras(id)
 }
-export const go = (view: View): void => { void editor.flush(); set({ view }) }
-export const openLesson = (id: string): void => { set({ lesson: id }); go('lessons') }
+export const go = (view: View): void => { void editor.flush(); set({ view, fromQuestion: false }) }
+/** Part 0 is the overview of the topic, the parts after it explain its subtopics. */
+export const openLesson = (id: string, part = 0, fromQuestion = false): void => { go('lessons'); set({ lesson: id, lessonPart: part, fromQuestion }) }
+/** The number of the part that explains a question, 0 when there is none. */
+export const partOf = (s: Pick<State, 'lessons'>, q: PublicQuestion): number => (s.lessons.find(l => l.id === q.topicId)?.parts.findIndex(p => p.covers.includes(q.subtopic ?? '')) ?? -1) + 1
 /** The first unsolved question, extra practice only when the path is done. */
 export const firstOpen = (s: State, list: PublicQuestion[]): string => { const left = list.filter(q => !solved(s, q.id)); return (left.find(q => !q.extra) ?? left[0] ?? list[0]).id }
 /** The path runs through all topics. Extra practice stays in its topic and leads back to the path at both ends. */
