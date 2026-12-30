@@ -14,24 +14,28 @@ Soru solda, editör ve terminal sağda duruyor. Sorular en basitinden başlayıp
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/lesson.png" alt="Kodun yanında açılan anlatım"><br>Sorunun anlatımı kodun yanında açılıyor</td>
-    <td width="50%" valign="top"><img src="docs/images/error.png" alt="Türkçe açıklanan derleyici hataları"><br>Sık görülen derleyici hataları Türkçe açıklanıyor, asıl mesaj da altında duruyor</td>
+    <td width="50%" valign="top"><img src="docs/images/lesson.gif" alt="Anlatımın kodun yanında açılması"><br>Sorunun anlatımı kodun yanında açılıyor</td>
+    <td width="50%" valign="top"><img src="docs/images/hints.gif" alt="Üç ipucunun arka arkaya açılması"><br>İpuçları tek tek açılıyor</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/tests.png" alt="Girdi, beklenen çıktı ve programın çıktısıyla test sonuçları"><br>Kod görünür ve gizli testlerle, süre ve bellek sınırı içinde deneniyor</td>
+    <td width="50%" valign="top"><img src="docs/images/completion.gif" alt="push_back tamamlanıyor ve program çalıştırılıyor"><br>Yazarken kod tamamlanıyor, hatalar işaretleniyor (clangd)</td>
+    <td width="50%" valign="top"><img src="docs/images/error.gif" alt="Eksik noktalı virgül Türkçe açıklanıyor ve düzeltiliyor"><br>Sık görülen derleyici hataları Türkçe açıklanıyor, asıl mesaj da altında duruyor</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/terminal.gif" alt="Program terminalde sayı istiyor"><br>Program terminalde çalışıyor, girdiyi de orada bekliyor</td>
+    <td width="50%" valign="top"><img src="docs/images/contest.gif" alt="Yarışma başlatılıyor ve ilk sorusu çözülüyor"><br>Yarışma modunda süre işliyor, puanlama ICPC kurallarıyla yapılıyor</td>
+  </tr>
+  <tr>
     <td width="50%" valign="top"><img src="docs/images/curriculum.png" alt="40 konuluk müfredat"><br>Müfredatta konular sırayla ve her birinin ilerlemesiyle görünüyor</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/images/contest.png" alt="Beş soruluk devam eden yarışma"><br>Yarışma modunda süre işliyor, puanlama ICPC kurallarıyla yapılıyor</td>
     <td width="50%" valign="top"><img src="docs/images/stats.png" alt="Aktivite takvimi olan istatistik sayfası"><br>İstatistiklerde aktivite takvimi ve her konunun doğru oranı var</td>
   </tr>
 </table>
 
-Son üç sayfa örnek verilerle gösteriliyor.
+Müfredat ve istatistikler örnek verilerle gösteriliyor.
 
 - Uygulamayla gelen gerçek GCC ile derler, internetsiz çalışır
-- Yazarken kod tamamlar ve hataları işaretler (clangd)
-- İpuçlarını tek tek, referans çözümü ancak soru çözülünce açar
+- Kodu görünür ve gizli testlerle, süre ve bellek sınırı içinde dener
+- Referans çözümü ancak soru çözülünce açar
 - Yanlış yapılan soruları 1, 3, 7 ve 21 gün sonra yeniden getirir
 - Notları, yer imlerini, taslakları ve istatistikleri bilgisayarda tutar, dışa ve içe aktarabilir
 

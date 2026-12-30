@@ -14,24 +14,28 @@ Links steht die Aufgabe, rechts sind der Editor und das Terminal. Die Aufgaben b
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/lesson.png" alt="Lektion neben dem Code"><br>Die passende Lektion kann man neben dem Code öffnen</td>
-    <td width="50%" valign="top"><img src="docs/images/error.png" alt="Compilerfehler mit türkischer Erklärung"><br>Häufige Compilerfehler werden auf Türkisch erklärt, die originale Meldung steht darunter</td>
+    <td width="50%" valign="top"><img src="docs/images/lesson.gif" alt="Die Lektion wird neben dem Code geöffnet"><br>Die passende Lektion kann man neben dem Code öffnen</td>
+    <td width="50%" valign="top"><img src="docs/images/hints.gif" alt="Drei Hinweise werden nacheinander geöffnet"><br>Hinweise öffnet man einzeln</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/tests.png" alt="Testergebnisse mit Eingabe, erwarteter und eigener Ausgabe"><br>Der Code wird mit sichtbaren und versteckten Tests geprüft, mit Zeit- und Speicherlimit</td>
+    <td width="50%" valign="top"><img src="docs/images/completion.gif" alt="push_back wird ergänzt und das Programm gestartet"><br>Beim Schreiben wird Code ergänzt, Fehler werden markiert (clangd)</td>
+    <td width="50%" valign="top"><img src="docs/images/error.gif" alt="Ein fehlendes Semikolon wird auf Türkisch erklärt und ergänzt"><br>Häufige Compilerfehler werden auf Türkisch erklärt, die originale Meldung steht darunter</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/terminal.gif" alt="Ein Programm fragt im Terminal nach Zahlen"><br>Programme laufen im Terminal und warten dort auf die Eingabe</td>
+    <td width="50%" valign="top"><img src="docs/images/contest.gif" alt="Ein Wettbewerb startet, die erste Aufgabe wird gelöst"><br>Im Wettbewerbsmodus läuft die Zeit, die Punkte werden wie beim ICPC gezählt</td>
+  </tr>
+  <tr>
     <td width="50%" valign="top"><img src="docs/images/curriculum.png" alt="Lehrplan mit 40 Themen"><br>Der Lehrplan zeigt die Themen in ihrer Reihenfolge und den Fortschritt bei jedem Thema</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/images/contest.png" alt="Laufender Wettbewerb mit fünf Aufgaben"><br>Im Wettbewerbsmodus läuft die Zeit, die Punkte werden wie beim ICPC gezählt</td>
     <td width="50%" valign="top"><img src="docs/images/stats.png" alt="Statistik mit Aktivitätskalender"><br>Die Statistik hat einen Aktivitätskalender und die Erfolgsquote für jedes Thema</td>
   </tr>
 </table>
 
-Die letzten drei Seiten sind hier mit Beispieldaten zu sehen.
+Der Lehrplan und die Statistik sind hier mit Beispieldaten zu sehen.
 
 - Kompiliert mit einem echten GCC, das in der App enthalten ist, und funktioniert offline
-- Ergänzt Code und markiert Fehler beim Schreiben (clangd)
-- Öffnet Hinweise einzeln und die Musterlösung erst, wenn die Aufgabe gelöst ist
+- Prüft den Code mit sichtbaren und versteckten Tests, mit Zeit- und Speicherlimit
+- Öffnet die Musterlösung erst, wenn die Aufgabe gelöst ist
 - Zeigt falsch gelöste Aufgaben nach 1, 3, 7 und 21 Tagen noch einmal
 - Speichert Notizen, Lesezeichen, Entwürfe und Statistiken auf dem Computer, mit Export und Import
 

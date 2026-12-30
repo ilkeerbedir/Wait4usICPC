@@ -14,24 +14,28 @@ The question is on the left, the editor and the terminal are on the right. The q
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/lesson.png" alt="Lesson opened next to the code"><br>The lesson that belongs to a question opens next to the code</td>
-    <td width="50%" valign="top"><img src="docs/images/error.png" alt="Compiler errors explained in Turkish"><br>Common compiler errors are explained in Turkish, with the original message below</td>
+    <td width="50%" valign="top"><img src="docs/images/lesson.gif" alt="Opening the lesson next to the code"><br>The lesson that belongs to a question opens next to the code</td>
+    <td width="50%" valign="top"><img src="docs/images/hints.gif" alt="Opening three hints one after another"><br>Hints open one by one</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/tests.png" alt="Test results with input, expected and actual output"><br>Code is checked with visible and hidden tests, with time and memory limits</td>
+    <td width="50%" valign="top"><img src="docs/images/completion.gif" alt="Completing push_back and running the program"><br>Code is completed and errors are marked while typing (clangd)</td>
+    <td width="50%" valign="top"><img src="docs/images/error.gif" alt="A missing semicolon is explained in Turkish and fixed"><br>Common compiler errors are explained in Turkish, with the original message below</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/terminal.gif" alt="A program asks for numbers in the terminal"><br>Programs run in the terminal and wait for input there</td>
+    <td width="50%" valign="top"><img src="docs/images/contest.gif" alt="Starting a contest and solving its first problem"><br>Contest mode runs against the clock and has ICPC scoring</td>
+  </tr>
+  <tr>
     <td width="50%" valign="top"><img src="docs/images/curriculum.png" alt="Curriculum with 40 topics"><br>The curriculum shows the topics in order, with the progress for each one</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/images/contest.png" alt="Running contest with five problems"><br>Contest mode runs against the clock and has ICPC scoring</td>
     <td width="50%" valign="top"><img src="docs/images/stats.png" alt="Statistics page with activity calendar"><br>Statistics have an activity calendar and the success rate for each topic</td>
   </tr>
 </table>
 
-The last three pages are shown with example data.
+The curriculum and the statistics are shown with example data.
 
 - Compiles with a real GCC that comes with the app, and works offline
-- Completes code and marks errors while typing (clangd)
-- Opens hints one by one, and the reference solution only after the question is solved
+- Checks code with visible and hidden tests, with time and memory limits
+- Opens the reference solution only after the question is solved
 - Brings wrong answers back after 1, 3, 7 and 21 days
 - Keeps notes, bookmarks, drafts and statistics on the computer, with export and import
 
