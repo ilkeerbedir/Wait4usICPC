@@ -5,23 +5,34 @@ import { completion, language_server, monaco } from './monaco'
 
 type Doc = { uri: string; path: string; dir: string }
 let doc: Doc | null = null, info: CompilerInfo | null = null, model: monaco.editor.ITextModel | null = null, std: CppStd = 'c++17'
-let seq = 0, version = 0, opened = false, openStd = '', timer = 0, stale = 0, sub: monaco.IDisposable | null = null
+let seq = 0, version = 0, opened = false, connecting = false, openStd = '', timer = 0, stale = 0, sub: monaco.IDisposable | null = null
 const wait = new Map<number, (v: any) => void>()
+let waiting: (() => void)[] = []
 
 const send = (m: object): void => void window.api.lspSend(JSON.stringify({ jsonrpc: '2.0', ...m }))
 const notify = (method: string, params: object): void => send({ method, params })
-const request = <T>(method: string, params: object): Promise<T | null> => new Promise(ok => {
+const request = <T>(method: string, params: object, ms = 4000): Promise<T | null> => new Promise(ok => {
   const id = ++seq
-  const t = setTimeout(() => { wait.delete(id); ok(null) }, 4000)
+  const t = setTimeout(() => { wait.delete(id); ok(null) }, ms)
   wait.set(id, v => { clearTimeout(t); ok(v) })
   send({ id, method, params })
 })
 const at = (p: monaco.IPosition): object => ({ textDocument: { uri: doc!.uri }, position: { line: p.lineNumber - 1, character: p.column - 1 } })
 const usable = (m: monaco.editor.ITextModel): boolean => language_server.on && opened && !timer && m === model
+/** Whoever types right after a question opened gets completion as soon as clangd has the code, instead of nothing. */
+async function ready(m: monaco.editor.ITextModel): Promise<boolean> {
+  if (!usable(m) && (connecting || timer)) await new Promise<void>(ok => { waiting.push(ok); setTimeout(ok, 8000) })
+  return usable(m)
+}
+const wake = (): void => { const w = waiting; waiting = []; for (const f of w) f() }
 const range = (r: any): { -readonly [K in keyof monaco.IRange]: number } => ({ startLineNumber: r.start.line + 1, startColumn: r.start.character + 1, endLineNumber: r.end.line + 1, endColumn: r.end.character + 1 })
 
 export async function connect(c: CompilerInfo | null): Promise<void> {
   language_server.on = false; opened = false; info = c; wait.clear(); clearTimeout(timer); timer = 0
+  connecting = true
+  try { await start(c) } finally { if (info === c) { connecting = false; wake() } }
+}
+async function start(c: CompilerInfo | null): Promise<void> {
   if (!c?.found || !(doc = await window.api.lspStart())) return
   const r = await request('initialize', {
     processId: null, rootUri: null,
@@ -41,7 +52,10 @@ export function attach(m: monaco.editor.ITextModel | null, chosen: CppStd, neede
   if (m) sub = m.onDidChangeContent(() => { stale = 0; if (language_server.on && opened && !timer) change(m.getValue()) })
   clearTimeout(timer); timer = window.setTimeout(() => { timer = 0; open() }, 350)
 }
-const change = (text: string): void => notify('textDocument/didChange', { textDocument: { uri: doc!.uri, version: ++version }, contentChanges: [{ text }] })
+// clangd reads the headers again after an #include changes, and until then it does not know the new types
+let includes = '', includesAt = 0
+const noteIncludes = (text: string): void => { const now = text.match(/^[ \t]*#[ \t]*include.*$/gm)?.join() ?? ''; if (now !== includes) { includes = now; includesAt = performance.now() } }
+const change = (text: string): void => { noteIncludes(text); notify('textDocument/didChange', { textDocument: { uri: doc!.uri, version: ++version }, contentChanges: [{ text }] }) }
 function open(): void {
   if (!language_server.on || timer) return
   if (!model) { if (opened) { notify('textDocument/didClose', { textDocument: { uri: doc!.uri } }); opened = false } return }
@@ -52,8 +66,9 @@ function open(): void {
   }
   // an open document only gets new text: clangd can then reuse the headers it has already read
   if (opened) change(model.getValue())
-  else notify('textDocument/didOpen', { textDocument: { uri: doc!.uri, languageId: 'cpp', version: ++version, text: model.getValue() } })
+  else { noteIncludes(model.getValue()); notify('textDocument/didOpen', { textDocument: { uri: doc!.uri, languageId: 'cpp', version: ++version, text: model.getValue() } }) }
   opened = true; stale = 0
+  wake()
 }
 /** After a real compilation g++ has the last word: clangd's marks are hidden until the code changes again. */
 export function yieldToCompiler(): void { stale = version; if (model) monaco.editor.setModelMarkers(model, 'clangd', []) }
@@ -75,11 +90,14 @@ const K = monaco.languages.CompletionItemKind
 const KIND: Record<number, number> = { 2: K.Method, 3: K.Function, 4: K.Constructor, 5: K.Field, 6: K.Variable, 7: K.Class, 8: K.Interface, 9: K.Module, 10: K.Property, 13: K.Enum, 14: K.Keyword, 15: K.Snippet, 17: K.File, 20: K.EnumMember, 21: K.Constant, 22: K.Struct, 23: K.Event, 24: K.Operator, 25: K.TypeParameter }
 monaco.languages.registerCompletionItemProvider('cpp', {
   triggerCharacters: ['.', '<', '>', ':', '"', '/'],
-  async provideCompletionItems(m, pos, ctx) {
-    if (!completion.enabled || !usable(m)) return { suggestions: [] }
+  async provideCompletionItems(m, pos, ctx, token) {
+    if (!completion.enabled || !(await ready(m))) return { suggestions: [] }
     const line = m.getLineContent(pos.lineNumber).slice(0, pos.column - 1), ch = ctx.triggerCharacter
     if (ch && ((ch === '>' && !line.endsWith('->')) || (ch === ':' && !line.endsWith('::')) || (/[<"/]/.test(ch) && !/#\s*include/.test(line)))) return { suggestions: [] }
-    const r = await request<any>('textDocument/completion', { ...at(pos), context: { triggerKind: ch ? 2 : 1, triggerCharacter: ch } })
+    const ask = (): Promise<any> => request('textDocument/completion', { ...at(pos), context: { triggerKind: ch ? 2 : 1, triggerCharacter: ch } }, 10000)
+    const same = (): boolean => !token.isCancellationRequested && usable(m) && pos.lineNumber <= m.getLineCount() && m.getLineContent(pos.lineNumber).startsWith(line)
+    let r = await ask()
+    while (r && !(r.items ?? r).length && performance.now() - includesAt < 4000 && same()) { await new Promise(ok => setTimeout(ok, 200)); if (same()) r = await ask() }
     const items: any[] = r?.items ?? r ?? [], word = m.getWordUntilPosition(pos), plain = new monaco.Range(pos.lineNumber, word.startColumn, pos.lineNumber, pos.column)
     return {
       incomplete: !!r?.isIncomplete,

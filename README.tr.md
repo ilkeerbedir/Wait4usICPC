@@ -19,7 +19,7 @@ Soru solda, editör ve terminal sağda duruyor. Sorular en basitinden başlayıp
 - ICPC puanlamalı bir yarışma modu var
 - Notları, yer imlerini, taslakları ve istatistikleri bilgisayarda tutar, dışa ve içe aktarabilir
 
-40 konuda toplam 1000 soru var, her konunun anlatımı da hazır. Bunların 349 tanesi ana yolu oluşturuyor, kalan 651 soru ek alıştırma, istenirse atlanabilir. Ekrana tek kelime yazdırmakla başlıyor, aşağı yukarı Codeforces'ta 800-1400 puanlık, LeetCode'da kolay ve orta soruların seviyesine kadar çıkıyor. Soru metinleri bu sitelerden kopyalanmadı. Bir soru çözülünce, aynı fikri isteyen gerçek bir soru varsa bağlantısı çıkıyor.
+40 konuda toplam 2200 soru var, her konunun anlatımı da hazır. Bunların 349 tanesi ana yolu oluşturuyor, kalan 1851 soru ek alıştırma, istenirse atlanabilir. Ekrana tek kelime yazdırmakla başlıyor, aşağı yukarı Codeforces'ta 800-1400 puanlık, LeetCode'da kolay ve orta soruların seviyesine kadar çıkıyor, birkaç tane daha zoru da var. Soru metinleri bu sitelerden kopyalanmadı. Bir soru çözülünce, aynı fikri isteyen gerçek bir soru varsa bağlantısı çıkıyor.
 
 ## Kurulum
 
@@ -43,7 +43,7 @@ npm start
 | --- | --- |
 | `npm run dev` | Uygulamayı geliştirme modunda açar |
 | `npm run typecheck` | TypeScript türlerini denetler |
-| `npm test` | Birim testlerini çalıştırır, her soruyu gerçek derleyiciyle çözer (yaklaşık 20 dakika sürer) |
+| `npm test` | Birim testlerini çalıştırır, her soruyu gerçek derleyiciyle çözer (yaklaşık 35 dakika sürer) |
 | `npm run test:ui` | Uygulamayı açıp özellikleri tek tek dener |
 | `npm run package` | `dist` klasörüne kurulum dosyasını ve zip'i çıkarır |
 

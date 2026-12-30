@@ -16,7 +16,7 @@ export class LanguageServer {
     this.stop()
     if (!c.found || !c.clangd) return null
     mkdirSync(this.dir, { recursive: true })
-    const p = (this.proc = spawn(c.clangd, ['--background-index=false', '--clang-tidy=false', '--header-insertion=never', '--limit-results=60', '--pch-storage=memory', '-j=2', '--log=error', `--query-driver=${c.path.replace(/\\/g, '/')}`],
+    const p = (this.proc = spawn(c.clangd, ['--background-index=false', '--clang-tidy=false', '--header-insertion=never', '--limit-results=60', '--completion-parse=always', '--pch-storage=memory', '-j=2', '--log=error', `--query-driver=${c.path.replace(/\\/g, '/')}`],
       { cwd: this.dir, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] }))
     // completion may wait a little, the window and the terminal may not
     try { if (p.pid) setPriority(p.pid, constants.priority.PRIORITY_BELOW_NORMAL) } catch { /* not allowed here */ }

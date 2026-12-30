@@ -131,7 +131,8 @@ test('shortcuts', async () => {
   await w.keyboard.press('Control+F'); await expect(w.locator('.find-widget')).toBeVisible(); await w.keyboard.press('Escape')
   await w.keyboard.press('Control+B'); await expect(w.locator('.task-panel')).toBeHidden(); await w.keyboard.press('Control+B'); await expect(w.locator('.task-panel h1')).toBeVisible()
   await w.keyboard.press('Control+J'); await expect(w.locator('.bottom .tabs')).toBeHidden(); await w.getByRole('button', { name: 'Terminali göster' }).click(); await expect(w.locator('.bottom .tabs')).toBeVisible()
-  const line = async (): Promise<number> => (await w.locator('.monaco .view-line').first().boundingBox())!.height
+  const line = async (): Promise<number> => (await w.locator('.monaco .view-line').first().boundingBox())?.height ?? 0
+  await expect.poll(line).toBeGreaterThan(0)
   const h = await line(); await w.keyboard.press('Control++'); await expect.poll(line).toBeGreaterThan(h); await w.keyboard.press('Control+-'); await expect.poll(line).toBe(h)
   await w.keyboard.press('Alt+ArrowRight'); await expect(w.locator('.task h1')).toHaveText(loops[loops.findIndex(q => q.id === 'dongu-cift-toplam') + 1].title)
   await w.keyboard.press('Alt+ArrowLeft'); await expect(w.locator('.task h1')).toContainText('Çift sayıların toplamı')
